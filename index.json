@@ -1,0 +1,36 @@
+{
+ "format": 1,
+ "games": [
+  {
+   "id": "dragons-castle",
+   "title": "Dragon's Castle",
+   "headerTitles": [
+    "DRAGON'S CASTLE (PROTOTYPE)"
+   ],
+   "packs": [
+    {
+     "id": "dragon-s-castle-prototype-candlelight-natureglass",
+     "name": "Candlelight",
+     "author": "Natureglass",
+     "version": "1.0.0",
+     "licence": "CC BY 4.0",
+     "style": "Faithful",
+     "about": "The entrance halls by candlelight, with repainted stone, a smoother Merlina and ghosts that really float.",
+     "coverage": 100,
+     "recommended": true,
+     "roms": [
+      {
+       "label": "Region JUE, GM EXA-0001-00",
+       "sha256": "c44c1d349ac7835b9a410ef3f58e9800897726c72be646208cf62dc9c8e0b975"
+      }
+     ],
+     "path": "packs/dragons-castle/candlelight/",
+     "votes": {
+      "up": 0,
+      "down": 0
+     }
+    }
+   ]
+  }
+ ]
+}
