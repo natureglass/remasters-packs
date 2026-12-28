@@ -12,11 +12,11 @@
      "id": "dragon-s-castle-prototype-candlelight-natureglass",
      "name": "Candlelight",
      "author": "Natureglass",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "licence": "CC BY 4.0",
      "style": "Faithful",
-     "about": "The entrance halls by candlelight, with repainted stone, a smoother Merlina and ghosts that really float.",
-     "coverage": 100,
+     "about": "Fourteen of the castle's 71 rooms by candlelight, with a smoother Merlina and ghosts that really float. Other rooms keep their original walls.",
+     "coverage": 20,
      "recommended": true,
      "roms": [
       {
@@ -31,6 +31,21 @@
      }
     }
    ]
+  }
+ ],
+ "starters": [
+  {
+   "id": "xenon-2/starter",
+   "game": "Xenon 2: Megablast",
+   "about": "All four levels, every boss, the shop and its weapons.",
+   "author": "Natureglass",
+   "roms": [
+    {
+     "label": "Region E, GM t-70076 -50",
+     "sha256": "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
+    }
+   ],
+   "path": "starters/xenon-2/starter.json"
   }
  ]
 }

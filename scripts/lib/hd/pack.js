@@ -144,3 +144,12 @@ export function whenTrue(w, ram, exact) {
     switch (c.op ?? '==') { case '==': return v === c.value; case '!=': return v !== c.value; case '>': return v > c.value; case '<': return v < c.value; case '>=': return v >= c.value; default: return v <= c.value; }
   });
 }
+
+// A starter helps people begin a remaster: descriptions and button presses, never pictures.
+export const STARTER = 'remasters-starter';
+export function checkStarter(j) {
+  const e = [], hash = h => typeof h === 'string' && /^[0-9a-f]{16}$/.test(h); if (j?.kind !== STARTER || j.format !== 1) return ['This is not a starter'];
+  if (!j.game) e.push('"game" is missing'); if (!Array.isArray(j.roms) || !j.roms.length || j.roms.some(r => !/^[0-9a-f]{64}$/.test(r.sha256 || ''))) e.push('"roms" needs a sha256'); for (const k of ['objects', 'scenes', 'tiles', 'walls', 'recordings', 'palettes', 'sheets']) if (!Array.isArray(j[k])) e.push(`"${k}" is missing`); if (e.length) return e;
+  if (j.objects.some(o => !o.frames?.length || o.frames.some(f => f.pieces.some(q => !hash(q[0]))))) e.push('an object is not valid'); if (j.scenes.some(s => s.tiles.some(h => !hash(h)))) e.push('a background is not valid'); if (j.recordings.some((r, i) => !Array.isArray(r.pads) || (r.from !== undefined && !(Number.isInteger(r.from) && r.from >= -1 && r.from < i)))) e.push('a recording is not valid'); if (j.recordings.some(r => r.state || r.begin)) e.push('recordings must start at power-on: a saved state holds parts of the game');
+  if (/"(px|blob|image|state|begin|sram)":/.test(JSON.stringify({ ...j, sheets: [] }))) e.push('starters may not hold pictures or saved states'); return e;
+}

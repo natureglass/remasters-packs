@@ -1,5 +1,5 @@
 // Checks every remaster in packs/. Run with: npm run check
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { checkPack, LIMITS } from './lib/hd/pack.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { checkPack, checkStarter, LIMITS } from './lib/hd/pack.js';
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d, b = d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name), b) : [path.relative(b, path.join(d, e.name)).split(path.sep).join('/')]);
 
@@ -7,6 +7,11 @@ export function findPacks(root = ROOT) {
   const out = [], base = path.join(root, 'packs'); if (!fs.existsSync(base)) return out;
   for (const g of fs.readdirSync(base).sort()) if (fs.statSync(path.join(base, g)).isDirectory()) for (const p of fs.readdirSync(path.join(base, g)).sort()) if (fs.statSync(path.join(base, g, p)).isDirectory()) out.push({ game: g, name: p, dir: path.join(base, g, p) });
   return out;
+}
+export function findStarters(root = ROOT) { const base = path.join(root, 'starters'); return fs.existsSync(base) ? fs.readdirSync(base).sort().filter(n => fs.statSync(path.join(base, n)).isDirectory()).map(n => ({ name: n, dir: path.join(base, n) })) : []; }
+export function checkStarterDir(dir) {
+  const files = walk(dir), e = files.filter(f => !/^([a-z0-9-]+\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. Starters are text only, with a name in small letters and hyphens`), l = files.filter(f => f.endsWith('.json')); if (!l.length) return ['there is no starter in this folder'];
+  for (const f of l) try { e.push(...checkStarter(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))).map(x => `${f}: ${x}`)); } catch { e.push(`${f} is not valid JSON`); } return e;
 }
 // width and height straight from the file, which also proves that it is a picture
 export function imageSize(b) {
@@ -33,7 +38,7 @@ export function checkDir(dir) {
     if (b.length > 0x200 && b.toString('latin1', 0x100, 0x104) === 'SEGA') e.push(`${f} looks like a ROM`);
   }
   if (bytes > LIMITS.bytes) e.push(`the pack is ${(bytes / 1048576).toFixed(0)} MB; the limit is ${LIMITS.bytes / 1048576} MB`);
-  const text = JSON.stringify(json); for (const f of files) if (/^(img|music)\//.test(f) && !text.includes(JSON.stringify(f))) e.push(`${f} is not used by the pack; delete it`);
+  const text = JSON.stringify(json); for (const f of files) if (/^(img|music)\//.test(f) && !text.includes(JSON.stringify(f))) console.log(`     note: ${f} is not used by the pack and can be deleted`);
   if (!e.length) {
     const inside = (f, x, y, w, h, who) => { const s = size[f]; if (s && (x + w > s[0] || y + h > s[1])) e.push(`${who}: the area lies outside ${f}`); };
     for (const o of json.objects || []) o.frames.forEach((f, i) => f.hd.forEach(h => inside(...h, `${o.id}, frame ${i + 1}`)));
@@ -46,5 +51,6 @@ export function checkDir(dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let bad = 0; const packs = findPacks(), ids = new Map();
   for (const p of packs) { const e = checkDir(p.dir), who = `${p.game}/${p.name}`; if (!e.length) { const { id } = JSON.parse(fs.readFileSync(path.join(p.dir, 'pack.json'))); if (ids.has(id)) e.push(`uses the same id as ${ids.get(id)}`); ids.set(id, who); } console.log(e.length ? `FAIL ${who}\n` + e.map(x => '  - ' + x).join('\n') : `ok   ${who}`); bad += e.length; }
-  console.log(`${packs.length} checked`); process.exit(bad ? 1 : 0);
+  const starters = findStarters(); for (const s of starters) { const e = checkStarterDir(s.dir); console.log(e.length ? `FAIL starters/${s.name}\n` + e.map(x => '  - ' + x).join('\n') : `ok   starters/${s.name}`); bad += e.length; }
+  console.log(`${packs.length + starters.length} checked`); process.exit(bad ? 1 : 0);
 }

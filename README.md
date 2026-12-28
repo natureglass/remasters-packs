@@ -10,10 +10,14 @@ Every remaster has a post under [Discussions](../../discussions). React with a t
 
 1. Finish it in the Studio and choose **Save remaster**.
 2. Unpack the zip into `packs/<game>/<your-remaster>/`, in small letters with hyphens.
-3. Optional: add an `about.json` with `{ "gameTitle": "The game", "about": "One or two sentences." }`.
+3. Optional: add an `about.json` with `{ "gameTitle": "The game", "about": "One or two sentences." }`. For a free game, add `"home": "https://..."` with the page of its maker, and the front page links to it.
 4. Open a pull request. A check tells you if something is wrong.
 
 You can have several remasters for the same game. To update one, replace its files and raise the version.
+
+## Starters
+
+A starter helps people begin: it lists the sprites, animations and levels of a game as text, and holds no graphics. The Studio fills in the pictures from your own ROM. Explore a game in the Studio, choose **Save starter** under Finish, and add the file to `starters/<game>/`. A game can have several: the Studio combines them, so everyone adds the parts they found. See [the format](https://github.com/natureglass/remasters/blob/main/docs/starters.md).
 
 ## What is accepted
 
