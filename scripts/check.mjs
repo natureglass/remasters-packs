@@ -1,5 +1,5 @@
 // Checks every remaster in packs/. Run with: npm run check
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { checkPack, checkStarter, LIMITS } from './lib/hd/pack.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { checkPack, checkStarter, checkGrown, LIMITS } from './lib/hd/pack.js';
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d, b = d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name), b) : [path.relative(b, path.join(d, e.name)).split(path.sep).join('/')]);
 
@@ -9,10 +9,13 @@ export function findPacks(root = ROOT) {
   return out;
 }
 export function findStarters(root = ROOT) { const base = path.join(root, 'starters'); return fs.existsSync(base) ? fs.readdirSync(base).sort().filter(n => fs.statSync(path.join(base, n)).isDirectory()).map(n => ({ name: n, dir: path.join(base, n) })) : []; }
+// Every ROM has one starter, with the official sheets of that game.
 export function checkStarterDir(dir) {
-  const files = walk(dir), e = files.filter(f => !/^([a-z0-9-]+\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. Starters are text only, with a name in small letters and hyphens`), l = files.filter(f => f.endsWith('.json')); if (!l.length) return ['there is no starter in this folder'];
-  for (const f of l) try { e.push(...checkStarter(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))).map(x => `${f}: ${x}`)); } catch { e.push(`${f} is not valid JSON`); } return e;
+  const files = walk(dir), e = files.filter(f => !/^(starter\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. A folder holds one starter.json, and nothing with pictures`); if (!files.includes('starter.json')) return [...e, 'starter.json is missing'];
+  try { e.push(...checkStarter(JSON.parse(fs.readFileSync(path.join(dir, 'starter.json'), 'utf8')))); } catch { e.push('starter.json is not valid JSON'); } return e;
 }
+// The starter as it was before this change. base: a commit, such as origin/main
+function before(name, base) { try { return JSON.parse(execFileSync('git', ['show', `${base}:starters/${name}/starter.json`], { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; } }
 // width and height straight from the file, which also proves that it is a picture
 export function imageSize(b) {
   if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
@@ -51,6 +54,9 @@ export function checkDir(dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let bad = 0; const packs = findPacks(), ids = new Map();
   for (const p of packs) { const e = checkDir(p.dir), who = `${p.game}/${p.name}`; if (!e.length) { const { id } = JSON.parse(fs.readFileSync(path.join(p.dir, 'pack.json'))); if (ids.has(id)) e.push(`uses the same id as ${ids.get(id)}`); ids.set(id, who); } console.log(e.length ? `FAIL ${who}\n` + e.map(x => '  - ' + x).join('\n') : `ok   ${who}`); bad += e.length; }
-  const starters = findStarters(); for (const s of starters) { const e = checkStarterDir(s.dir); console.log(e.length ? `FAIL starters/${s.name}\n` + e.map(x => '  - ' + x).join('\n') : `ok   starters/${s.name}`); bad += e.length; }
+  const starters = findStarters(), base = process.argv[2], have = new Map(); for (const s of starters) {
+    const e = checkStarterDir(s.dir); if (!e.length) { const j = JSON.parse(fs.readFileSync(path.join(s.dir, 'starter.json'), 'utf8')); for (const r of j.roms) { if (have.has(r.sha256)) e.push(`${have.get(r.sha256)} is for the same ROM. There is one starter for each`); have.set(r.sha256, s.name); } if (base) e.push(...checkGrown(before(s.name, base), j)); }
+    console.log(e.length ? `FAIL starters/${s.name}\n` + e.map(x => '  - ' + x).join('\n') : `ok   starters/${s.name}`); bad += e.length;
+  }
   console.log(`${packs.length + starters.length} checked`); process.exit(bad ? 1 : 0);
 }

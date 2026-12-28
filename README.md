@@ -17,7 +17,12 @@ You can have several remasters for the same game. To update one, replace its fil
 
 ## Starters
 
-A starter helps people begin: it lists the sprites, animations and levels of a game as text, and holds no graphics. The Studio fills in the pictures from your own ROM. Explore a game in the Studio, choose **Save starter** under Finish, and add the file to `starters/<game>/`. A game can have several: the Studio combines them, so everyone adds the parts they found. See [the format](https://github.com/natureglass/remasters/blob/main/docs/starters.md).
+A starter holds the official sheets of a game: it lists the sprites, animations and levels as text, and holds no graphics. The Studio fills in the pictures from your own ROM. There is one for each ROM, as `starters/<game>/starter.json`.
+
+- **A game without a starter:** explore it in the Studio, choose **Save starter** under Finish, and add the file here.
+- **A game that has one:** load it in the Studio, find more, and save it again. Your finds come after the sheets that are there. The check refuses a starter in which a published sheet is gone or changed, because people may be painting it.
+
+See [the format](https://github.com/natureglass/remasters/blob/main/docs/starters.md).
 
 ## What is accepted
 

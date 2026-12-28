@@ -33,7 +33,7 @@ export function normaliseRom(src) {
 export function romInfo(r) {
   const text = (o, n) => String.fromCharCode(...r.subarray(o, o + n)).replace(/[^\x20-\x7e]/g, ' ').replace(/\s+/g, ' ').trim();
   const isMd = text(0x100, 16).includes('SEGA');
-  return { isMd, title: text(0x150, 48) || text(0x120, 48), serial: text(0x180, 14), region: text(0x1f0, 3) };
+  return { isMd, title: text(0x150, 48) || text(0x120, 48), serial: text(0x180, 14), region: text(0x1f0, 3), six: text(0x190, 16).includes('6') /* made for the pad with six buttons */ };
 }
 
 // Finds ROM or pack bytes inside a plain file or a zip.
@@ -146,10 +146,16 @@ export function whenTrue(w, ram, exact) {
 }
 
 // A starter helps people begin a remaster: descriptions and button presses, never pictures.
-export const STARTER = 'remasters-starter';
+export const STARTER = 'remasters-starter', STARTER_FORMAT = 2;
 export function checkStarter(j) {
-  const e = [], hash = h => typeof h === 'string' && /^[0-9a-f]{16}$/.test(h); if (j?.kind !== STARTER || j.format !== 1) return ['This is not a starter'];
+  const e = [], hash = h => typeof h === 'string' && /^[0-9a-f]{16}$/.test(h); if (j?.kind !== STARTER || j.format !== STARTER_FORMAT) return ['This is not a starter'];
   if (!j.game) e.push('"game" is missing'); if (!Array.isArray(j.roms) || !j.roms.length || j.roms.some(r => !/^[0-9a-f]{64}$/.test(r.sha256 || ''))) e.push('"roms" needs a sha256'); for (const k of ['objects', 'scenes', 'tiles', 'walls', 'recordings', 'palettes', 'sheets']) if (!Array.isArray(j[k])) e.push(`"${k}" is missing`); if (e.length) return e;
-  if (j.objects.some(o => !o.frames?.length || o.frames.some(f => f.pieces.some(q => !hash(q[0]))))) e.push('an object is not valid'); if (j.scenes.some(s => s.tiles.some(h => !hash(h)))) e.push('a background is not valid'); if (j.recordings.some((r, i) => !Array.isArray(r.pads) || (r.from !== undefined && !(Number.isInteger(r.from) && r.from >= -1 && r.from < i)))) e.push('a recording is not valid'); if (j.recordings.some(r => r.state || r.begin)) e.push('recordings must start at power-on: a saved state holds parts of the game');
+  if (j.objects.some(o => !o.frames?.length || o.frames.some(f => f.pieces.some(q => !hash(q[0]))))) e.push('an object is not valid'); if (j.scenes.some(s => s.tiles.some(h => !hash(h)))) e.push('a background is not valid'); if (j.recordings.some((r, i) => !Array.isArray(r.pads) || (r.from !== undefined && !(Number.isInteger(r.from) && r.from >= -1 && r.from < i)))) e.push('a recording is not valid'); const names = new Set(j.sheets.map(g => g.name)), codes = new Set(j.sheets.map(g => g.code)); if (!j.sheets.length || j.sheets.some(g => !/^(sprites|walls|scenes|letters)-\d+$/.test(g.name) || !/^[0-9a-z]{5}$/.test(g.code || '') || !Array.isArray(g.items) || !g.items.length)) e.push('a sheet is not valid'); else if (names.size < j.sheets.length || codes.size < j.sheets.length) e.push('two sheets have the same name or code'); if (j.recordings.some(r => r.state || r.begin)) e.push('recordings must start at power-on: a saved state holds parts of the game');
   if (/"(px|blob|image|state|begin|sram)":/.test(JSON.stringify({ ...j, sheets: [] }))) e.push('starters may not hold pictures or saved states'); return e;
+}
+// The sheets of a set that others use may not change: people have saved them, and may be painting them right now.
+export function checkGrown(was, now) {
+  if (was?.format !== now?.format) return []; const e = [], same = g => JSON.stringify([g.kind, g.size, g.items]); const at = new Map(now.sheets.map(g => [g.code, g]));
+  for (const g of was.sheets) { const n = at.get(g.code); if (!n) e.push(`sheet ${g.name}-${g.code} is gone`); else if (n.name !== g.name || same(n) !== same(g)) e.push(`sheet ${g.name}-${g.code} was changed`); } for (const r of was.roms) if (!now.roms.some(q => q.sha256 === r.sha256)) e.push(`it no longer covers ${r.label}`);
+  return e.length ? [...e.slice(0, 5), 'sheets that are published stay the same, and new ones come after them. Load the newest starter in the Studio first, and then save yours'] : e;
 }

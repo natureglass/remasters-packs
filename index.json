@@ -35,7 +35,7 @@
  ],
  "starters": [
   {
-   "id": "xenon-2/starter",
+   "id": "xenon-2",
    "game": "Xenon 2: Megablast",
    "about": "All four levels, every boss, the shop and its weapons.",
    "author": "Natureglass",
@@ -45,6 +45,8 @@
      "sha256": "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
     }
    ],
+   "sheets": 129,
+   "rev": "129-tuee2",
    "path": "starters/xenon-2/starter.json"
   }
  ]

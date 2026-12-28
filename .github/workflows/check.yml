@@ -6,6 +6,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/check.mjs
+      # compared with what was there before: published sheets may not change
+      - run: node scripts/check.mjs "$BASE"
+        env: { BASE: '${{ github.event.pull_request.base.sha || github.event.before }}' }
