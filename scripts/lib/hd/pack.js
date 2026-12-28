@@ -71,7 +71,7 @@ export function checkPack(p, fileNames) {
     for (const c of Array.isArray(w) ? w : [w])
       if (!c || !/^[0-9a-f]{4}$/i.test(c.ram || '') || ![1, 2].includes(c.size ?? 1) || !['==', '!=', '>', '<', '>=', '<='].includes(c.op ?? '==') || !Number.isInteger(c.value)) say(`${where}: "when" is not valid`);
   };
-  const ids = new Set();
+  const ids = new Set(), alive = new Set((Array.isArray(p.effects) ? p.effects : []).flatMap(f => [].concat(f?.object ?? [])).map(t => String(t).split(' ')[0]));
   (p.objects || []).forEach((o, i) => {
     const w = `object "${o?.id ?? i}"`;
     if (typeof o?.id !== 'string' || ids.has(o.id)) say(`${w}: id is missing or used twice`); ids.add(o?.id);
@@ -83,10 +83,16 @@ export function checkPack(p, fileNames) {
       if (!Array.isArray(f.size) || !int(f.size[0], 1, 512) || !int(f.size[1], 1, 512)) say(`${wf}: size is not valid`);
       if (!Array.isArray(f.at) || f.at.length !== 2 || f.at.some(v => typeof v !== 'number' || Math.abs(v) > 512)) say(`${wf}: at is not valid`);
       colors(f.colors, wf);
+      if (alive.has(o.id) && (f.hd === undefined || f.hd.length === 0)) return; // only there for its effect
       if (!Array.isArray(f.hd) || !f.hd.length || f.hd.length > 64) return say(`${wf}: needs 1 to 64 pictures`);
       f.hd.forEach(h => { if (!Array.isArray(h) || !int(h[1], 0, LIMITS.image) || !int(h[2], 0, LIMITS.image) || !int(h[3], 1, 2044) || !int(h[4], 1, 2044)) say(`${wf}: picture area is not valid`); else file(h[0], wf); });
       if (f.ticks !== undefined && !int(f.ticks, 1, 3600)) say(`${wf}: ticks is not valid`);
     });
+  });
+  if (p.effects !== undefined && (!Array.isArray(p.effects) || p.effects.length > 300)) say('"effects" is not valid'); else (p.effects || []).forEach((f, i) => {
+    const w = `effect ${i + 1}`, num = (v, a, b) => v === undefined || (typeof v === 'number' && v >= a && v <= b);
+    const of = [].concat(f?.object ?? []); if (!of.length || of.length > 200) say(`${w}: needs an object`); of.forEach(t => { if (typeof t !== 'string' || !/^\S+(?: \d+(?:-\d+)?)?$/.test(t) || !ids.has(t.split(' ')[0])) say(`${w}: there is no object "${t}"`); }); if (!['explosion', 'trail', 'glow'].includes(f?.effect)) say(`${w}: "${f?.effect}" is not an effect`); else if (f.on !== undefined && !(f.effect === 'explosion' ? ['appear', 'gone'] : ['always']).includes(f.on)) say(`${w}: "on" is not valid`);
+    if (!num(f?.size, 0.1, 6) || !num(f?.time, 2, 240) || !num(f?.strength, 0, 2) || !num(f?.angle, 0, 360)) say(`${w}: size, time, strength or angle is not valid`); if (f?.colors !== undefined && (!Array.isArray(f.colors) || f.colors.length !== 3 || f.colors.some(c => !/^[0-9a-f]{6}$/.test(c)))) say(`${w}: colors must be 3 entries`);
   });
   (p.scenes || []).forEach((s, i) => {
     const w = `scene "${s?.id ?? i}"`;
