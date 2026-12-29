@@ -42,11 +42,11 @@
     {
      "id": "xenon-2-xenon2-hd-natureglass",
      "name": "Xenon2 HD",
-     "author": "natureglass",
-     "version": "1.0.0",
+     "author": "Natureglass",
+     "version": "1.0.1",
      "licence": "CC BY 4.0",
      "style": "Faithful",
-     "coverage": 28,
+     "coverage": 0,
      "recommended": false,
      "roms": [
       {
