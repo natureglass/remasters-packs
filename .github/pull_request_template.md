@@ -6,4 +6,4 @@
 
 **Starter** (the list of sheets of a game):
 
-- [ ] I saved it with the button under Finish in the Studio, and changed nothing in the file.
+- [ ] I saved it with the sharing button under Finish in the Studio, and changed nothing in the file.

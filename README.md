@@ -19,7 +19,7 @@ You can have several remasters for the same game. To update one, replace its fil
 
 A starter holds the official sheets of a game: it lists the sprites, animations and levels as text, and holds no graphics. The Studio fills in the pictures from your own ROM. There is one for each ROM, as `starters/<game>/starter.json`.
 
-- **A game without a starter:** explore it in the Studio, choose **Save starter** under Finish, and add the file here.
+- **A game without a starter:** explore it in the Studio, choose **Share my sheets** under Finish, and add the file here. The Studio opens the right page for it.
 - **A game that has one:** open the game in the Studio and find more. Then **Add my new sheets to the official list** appears under Finish. It saves the newest list with yours after it. Add that file here.
 
 A published starter only grows, because people may be painting its sheets. Everything in it stays as it is, and a new version has to add at least one sheet. The check compares it with the one on the site and tells what is new. As long as it fails, nothing is published.

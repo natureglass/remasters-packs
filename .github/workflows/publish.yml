@@ -28,7 +28,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.json votes.json
+          git add -A index.json votes.json starters
           git diff --cached --quiet || (git commit -m "Update list and votes" && git pull --rebase && git push)
       - run: mkdir _site && cp -r index.json packs starters index.html .nojekyll _site/
       - uses: actions/configure-pages@v5

@@ -11,6 +11,11 @@ export function findPacks(root = ROOT) {
   return out;
 }
 export function findStarters(root = ROOT) { const base = path.join(root, 'starters'); return fs.existsSync(base) ? fs.readdirSync(base).sort().filter(n => fs.statSync(path.join(base, n)).isDirectory()).map(n => ({ name: n, dir: path.join(base, n) })) : []; }
+// Browsers call a second download "starter (1).json". Dropped here, it takes the place of starter.json: the one with the
+// highest number is the newest.
+export function tidyStarters(root = ROOT) {
+  const done = []; for (const s of findStarters(root)) { const no = f => +(/(\d+)\D*$/.exec(f)?.[1] || 0), l = fs.readdirSync(s.dir).filter(f => /^starter\b.*\.json$/i.test(f) && f !== 'starter.json').sort((a, b) => no(b) - no(a)); if (!l.length) continue; fs.renameSync(path.join(s.dir, l[0]), path.join(s.dir, 'starter.json')); l.slice(1).forEach(f => fs.unlinkSync(path.join(s.dir, f))); done.push(`starters/${s.name}/${l[0]} is the new starter.json`); } return done;
+}
 // Every ROM has one starter, with the official sheets of that game.
 export function checkStarterDir(dir) {
   const files = walk(dir), e = files.filter(f => !/^(starter\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. A folder holds one starter.json, and nothing with pictures`); if (!files.includes('starter.json')) return [...e, 'starter.json is missing'];
@@ -70,6 +75,7 @@ export function checkDir(dir) {
   return e;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const t of tidyStarters()) console.log('note ' + t);
   let bad = 0; const packs = findPacks(), ids = new Map();
   for (const p of packs) { const e = checkDir(p.dir), who = `${p.game}/${p.name}`; if (!e.length) { const { id } = JSON.parse(fs.readFileSync(path.join(p.dir, 'pack.json'))); if (ids.has(id)) e.push(`uses the same id as ${ids.get(id)}`); ids.set(id, who); } console.log(e.length ? `FAIL ${who}\n` + e.map(x => '  - ' + x).join('\n') : `ok   ${who}`); bad += e.length; }
   const starters = findStarters().map(s => ({ ...s, errors: checkStarterDir(s.dir) })), have = new Map(), say = (n, e, ok = '') => { console.log(e.length ? `FAIL starters/${n}\n` + e.map(x => '  - ' + x).join('\n') : `ok   starters/${n}${ok}`); bad += e.length; };
