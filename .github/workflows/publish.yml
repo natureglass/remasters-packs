@@ -3,7 +3,9 @@ name: Publish list and votes
 on:
   push: { branches: [main] }
   schedule: [{ cron: '17 */6 * * *' }]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      replace: { type: boolean, default: false, description: 'Also publish a starter that takes something away. Only to repair a mistake.' }
 permissions: { contents: write, discussions: write, pages: write, id-token: write }
 concurrency: { group: publish, cancel-in-progress: false }
 jobs:
@@ -14,7 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/check.mjs
+      # nothing is published when this fails, so a starter on the site can only grow
+      - run: node scripts/check.mjs --published
+        env: { ALLOW_REPLACE: '${{ inputs.replace }}' }
       - name: Fetch votes
         run: node scripts/votes.mjs
         continue-on-error: true # the list is still published when Discussions is off or GitHub is busy

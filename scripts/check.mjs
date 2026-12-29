@@ -1,5 +1,7 @@
-// Checks every remaster in packs/. Run with: npm run check
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { checkPack, checkStarter, checkGrown, LIMITS } from './lib/hd/pack.js';
+// Checks every remaster in packs/ and every starter. Run with: npm run check
+// --published compares the starters with those on the site (or at the address that follows it). Starters only grow.
+// ALLOW_REPLACE=true lets one through that takes something away. Only the owner can start that, from the Actions page.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { checkPack, checkStarter, checkGrown, grownBy, LIMITS } from './lib/hd/pack.js';
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d, b = d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name), b) : [path.relative(b, path.join(d, e.name)).split(path.sep).join('/')]);
 
@@ -14,8 +16,23 @@ export function checkStarterDir(dir) {
   const files = walk(dir), e = files.filter(f => !/^(starter\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. A folder holds one starter.json, and nothing with pictures`); if (!files.includes('starter.json')) return [...e, 'starter.json is missing'];
   try { e.push(...checkStarter(JSON.parse(fs.readFileSync(path.join(dir, 'starter.json'), 'utf8')))); } catch { e.push('starter.json is not valid JSON'); } return e;
 }
-// The starter as it was before this change. base: a commit, such as origin/main
-function before(name, base) { try { return JSON.parse(execFileSync('git', ['show', `${base}:starters/${name}/starter.json`], { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; } }
+// The starters that everybody uses now, straight from the site. What was in an earlier commit doesn't count: that may
+// have been refused. get(path): the file as JSON, or null when there is none
+export async function published(get) {
+  const index = await get('index.json'); if (!index) return []; // nothing was published yet
+  return Promise.all((index.starters || []).map(async s => { const json = await get(s.path); if (!json) throw new Error(`${s.path} is on the list of the site, but can't be read there`); return { name: s.id, json }; }));
+}
+export const site = url => async file => {
+  for (let k = 1; ; k++) try { const r = await fetch(new URL(`${file}?t=${Date.now()}`, url), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (!r.ok) throw new Error(`answer ${r.status}`); return await r.json(); }
+  catch (e) { if (k === 4) throw new Error(`The starters could not be compared with the site, because ${file} can't be read there (${e.message}). Run this again in a while`); await new Promise(f => setTimeout(f, k * 1500)); }
+};
+// What is wrong with the starters, and what they add. live: the published ones
+export function compareStarters(now, live) {
+  const errors = {}, news = [], add = (n, l) => { if (l.length) (errors[n] ??= []).push(...l); }, same = (a, b) => a.roms.some(r => b.roms.some(q => q.sha256 === r.sha256));
+  for (const { name, json } of live) { const n = now.find(q => same(json, q.json)); if (!n) add(name, [`the published starter of ${json.game} is gone`]); else add(n.name, checkGrown(json, n.json)); }
+  for (const { name, json } of now) { const was = live.find(q => same(q.json, json))?.json, more = grownBy(was, json); if (!errors[name] && more) news.push({ name, text: `${json.game}: ${was ? `adds ${more}` : `a new starter, with ${more}`}. By ${json.author || 'an unknown author'}`.replace(/[\r\n]+/g, ' ') }); }
+  return { errors, news };
+}
 // width and height straight from the file, which also proves that it is a picture
 export function imageSize(b) {
   if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
@@ -55,9 +72,18 @@ export function checkDir(dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let bad = 0; const packs = findPacks(), ids = new Map();
   for (const p of packs) { const e = checkDir(p.dir), who = `${p.game}/${p.name}`; if (!e.length) { const { id } = JSON.parse(fs.readFileSync(path.join(p.dir, 'pack.json'))); if (ids.has(id)) e.push(`uses the same id as ${ids.get(id)}`); ids.set(id, who); } console.log(e.length ? `FAIL ${who}\n` + e.map(x => '  - ' + x).join('\n') : `ok   ${who}`); bad += e.length; }
-  const starters = findStarters(), base = process.argv[2], have = new Map(); for (const s of starters) {
-    const e = checkStarterDir(s.dir); if (!e.length) { const j = JSON.parse(fs.readFileSync(path.join(s.dir, 'starter.json'), 'utf8')); for (const r of j.roms) { if (have.has(r.sha256)) e.push(`${have.get(r.sha256)} is for the same ROM. There is one starter for each`); have.set(r.sha256, s.name); } if (base) e.push(...checkGrown(before(s.name, base), j)); }
-    console.log(e.length ? `FAIL starters/${s.name}\n` + e.map(x => '  - ' + x).join('\n') : `ok   starters/${s.name}`); bad += e.length;
+  const starters = findStarters().map(s => ({ ...s, errors: checkStarterDir(s.dir) })), have = new Map(), say = (n, e, ok = '') => { console.log(e.length ? `FAIL starters/${n}\n` + e.map(x => '  - ' + x).join('\n') : `ok   starters/${n}${ok}`); bad += e.length; };
+  for (const s of starters) if (!s.errors.length) { s.json = JSON.parse(fs.readFileSync(path.join(s.dir, 'starter.json'), 'utf8')); for (const r of s.json.roms) { if (have.has(r.sha256)) s.errors.push(`${have.get(r.sha256)} is for the same ROM. There is one starter for each`); have.set(r.sha256, s.name); } }
+  const at = process.argv.indexOf('--published'); let report = '';
+  if (at > 0) {
+    const [owner, repo] = (process.env.GITHUB_REPOSITORY || '/').split('/'), url = process.argv[at + 1] || `https://${owner}.github.io/${repo}/`, allow = process.env.ALLOW_REPLACE === 'true';
+    try {
+      const { errors, news } = compareStarters(starters.filter(s => s.json), await published(site(url)));
+      for (const n in errors) { if (allow) { console.log(`starters/${n} replaces the published one, as asked:\n` + errors[n].map(x => '  - ' + x).join('\n')); continue; } const s = starters.find(q => q.name === n); if (s) s.errors.push(...errors[n]); else starters.push({ name: n, errors: errors[n] }); }
+      report = news.map(q => `- **${q.name}**: ${q.text}`).join('\n'); for (const q of news) console.log(process.env.GITHUB_ACTIONS ? `::notice title=Starter ${q.name}::${q.text}` : `new  starters/${q.name}: ${q.text}`);
+    } catch (e) { console.log('FAIL ' + e.message); bad++; }
   }
+  for (const s of starters) say(s.name, s.errors);
+  if (process.env.GITHUB_STEP_SUMMARY && at > 0) { const l = starters.filter(s => s.errors.length).map(s => `- **${s.name}** was refused:\n${s.errors.map(x => '  - ' + x).join('\n')}`); fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Starters\n\n${[...l, report].filter(Boolean).join('\n') || 'No changes.'}\n`); }
   console.log(`${packs.length + starters.length} checked`); process.exit(bad ? 1 : 0);
 }
