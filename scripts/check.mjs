@@ -44,7 +44,8 @@ export function checkDir(dir) {
   const text = JSON.stringify(json); for (const f of files) if (/^(img|music)\//.test(f) && !text.includes(JSON.stringify(f))) console.log(`     note: ${f} is not used by the pack and can be deleted`);
   if (!e.length) {
     const inside = (f, x, y, w, h, who) => { const s = size[f]; if (s && (x + w > s[0] || y + h > s[1])) e.push(`${who}: the area lies outside ${f}`); };
-    for (const o of json.objects || []) o.frames.forEach((f, i) => f.hd.forEach(h => inside(...h, `${o.id}, frame ${i + 1}`)));
+    // no hd: an object that is only there for its effect
+    for (const o of json.objects || []) o.frames.forEach((f, i) => (f.hd || []).forEach(h => inside(...h, `${o.id}, frame ${i + 1}`)));
     for (const s of json.scenes || []) { const k = 8 * (s.scale || json.scale), z = size[s.image]; if (z && (z[0] !== s.w * k || z[1] !== s.h * k)) e.push(`${s.id}: ${s.image} should be ${s.w * k} x ${s.h * k} pixels`); }
     for (const t of json.tiles?.list || []) inside(json.tiles.image, t[1], t[2], 8 * json.scale, 8 * json.scale, 'tiles');
   }
