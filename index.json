@@ -43,10 +43,10 @@
      "id": "xenon-2-xenon2-hd-natureglass",
      "name": "Xenon2 HD",
      "author": "Natureglass",
-     "version": "1.0.2",
+     "version": "1.0.3",
      "licence": "CC BY 4.0",
      "style": "Faithful",
-     "coverage": 28,
+     "coverage": 29,
      "recommended": false,
      "roms": [
       {
