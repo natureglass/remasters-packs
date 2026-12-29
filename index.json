@@ -31,6 +31,36 @@
      }
     }
    ]
+  },
+  {
+   "id": "xenon2",
+   "title": "Xenon 2",
+   "headerTitles": [
+    "Xenon 2"
+   ],
+   "packs": [
+    {
+     "id": "xenon-2-xenon2-hd-natureglass",
+     "name": "Xenon2 HD",
+     "author": "natureglass",
+     "version": "1.0.0",
+     "licence": "CC BY 4.0",
+     "style": "Faithful",
+     "coverage": 28,
+     "recommended": false,
+     "roms": [
+      {
+       "label": "Region E, GM t-70076 -50",
+       "sha256": "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
+      }
+     ],
+     "path": "packs/xenon2/xenon2-hd/",
+     "votes": {
+      "up": 0,
+      "down": 0
+     }
+    }
+   ]
   }
  ],
  "starters": [
