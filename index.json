@@ -43,11 +43,11 @@
      "id": "xenon-2-xenon2-hd-natureglass",
      "name": "Xenon2 HD",
      "author": "Natureglass",
-     "version": "1.0.5",
+     "version": "1.0.6",
      "licence": "CC BY 4.0",
      "style": "Faithful",
      "coverage": 29,
-     "addon": "Level 5",
+     "addon": "Level 5 and Time Rift",
      "recommended": false,
      "roms": [
       {
