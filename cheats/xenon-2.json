@@ -1,0 +1,36 @@
+{
+ "game": "Xenon 2: Megablast",
+ "roms": [
+  {
+   "label": "Region E, GM t-70076 -50",
+   "sha256": "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
+  }
+ ],
+ "cheats": [
+  {
+   "name": "Can't be hurt",
+   "codes": [
+    "FF7E55:FF"
+   ],
+   "off": [
+    "FF7E55:00"
+   ]
+  },
+  {
+   "name": "Unlimited lives",
+   "codes": [
+    "FF7E54:FF"
+   ],
+   "off": [
+    "FF7E54:00"
+   ]
+  },
+  {
+   "name": "Unlimited money",
+   "codes": [
+    "FF0808:0001",
+    "FF080A:869F"
+   ]
+  }
+ ]
+}

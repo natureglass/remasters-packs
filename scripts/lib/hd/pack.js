@@ -1,8 +1,8 @@
 // The remaster pack format: reading, writing and checking. Shared with the packs repo's checks.
-import { unzipSync, zipSync, strToU8, strFromU8 } from '../../vendor/fflate.js';
+import { unzipSync, zipSync, zlibSync, unzlibSync, strToU8, strFromU8 } from '../../vendor/fflate.js';
 
 export const FORMAT = 1;
-export const LIMITS = { bytes: 96 * 1024 * 1024, files: 2000, image: 16384, scale: 8 };
+export const LIMITS = { bytes: 96 * 1024 * 1024, files: 2000, image: 16384, scale: 8, addon: 2 * 1024 * 1024 };
 // How fast the main processor may run: 1 is the speed of the console
 export const SPEEDS = [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2];
 export const speedOk = v => v !== 1 && SPEEDS.includes(v);
@@ -50,6 +50,33 @@ export function openRomFile(name, bytes) {
   return { name, bytes };
 }
 
+// Add-ons: something extra for the game itself, such as another level. The cartridge gets longer, and a few places in
+// the game change under a condition: 'hd' (HD or Compare is on), or a rule about the game's memory. One of them is enough.
+export const ADDON = 'RMADDON1', ADDON_FILE = /^addon\/[A-Za-z0-9._-]+\.addon$/;
+const starts = (b, t) => b.length > t.length && [...t].every((c, i) => b[i] === c.charCodeAt(0));
+// parts: [{ at, data, when? }], without 'when' for what is there all the time
+// stages: a way into what is new, for the Start at button
+export function writeAddon({ size, parts, stages }) {
+  const head = strToU8(JSON.stringify({ size, ...(stages ? { stages } : {}), parts: parts.map(p => ({ at: p.at, len: p.data.length, ...(p.when ? { when: p.when } : {}) })) })), body = new Uint8Array(4 + head.length + parts.reduce((n, p) => n + p.data.length, 0));
+  new DataView(body.buffer).setUint32(0, head.length); body.set(head, 4); let o = 4 + head.length; for (const p of parts) { body.set(p.data, o); o += p.data.length; }
+  const z = zlibSync(body, { level: 9 }), out = new Uint8Array(ADDON.length + z.length); out.set(strToU8(ADDON)); out.set(z, ADDON.length); return out;
+}
+export function readAddon(bytes) {
+  const bad = m => { throw new Error('This add-on can\'t be used: ' + m); }; if (!starts(bytes, ADDON)) bad('it is not an add-on file.'); if (bytes.length > LIMITS.addon) bad('it is too large.');
+  let b, j, at; try { b = unzlibSync(bytes.subarray(ADDON.length), { out: new Uint8Array(LIMITS.addon * 2 + 1) }); const n = new DataView(b.buffer, b.byteOffset).getUint32(0); j = JSON.parse(strFromU8(b.subarray(4, 4 + n))); at = 4 + n; } catch { bad('it is damaged.'); }
+  if (!int(j.size, 1 << 16, 1 << 22) || j.size & 0xffff || !Array.isArray(j.parts) || !j.parts.length || j.parts.length > 500) bad('its list is not valid.'); if (j.stages !== undefined && checkStages(j.stages).length) bad('its stages are not valid.');
+  const rule = w => w === 'hd' || (/^[0-9a-f]{4}$/i.test(w?.ram || '') && [1, 2].includes(w.size ?? 1) && ['==', '!=', '>', '<', '>=', '<='].includes(w.op ?? '==') && Number.isInteger(w.value)); let live = 0;
+  const parts = j.parts.map(p => { if (!int(p.at, 0, j.size) || !int(p.len, 1, j.size - p.at) || at + p.len > b.length || (p.when !== undefined && (!Array.isArray(p.when) || !p.when.length || p.when.length > 8 || !p.when.every(rule)))) bad('one of its parts is not valid.'); if (p.when) live += p.len; const data = b.slice(at, at += p.len); return { at: p.at, data, ...(p.when ? { when: p.when } : {}) }; });
+  if (live > 4096) bad('it changes too much of the game itself.'); return { size: j.size, parts, ...(j.stages ? { stages: j.stages } : {}) };
+}
+// A cartridge with an add-on travels as one piece: the cartridge, the add-on, its length and a mark.
+const TAIL = 'RMJOINED';
+export function joinRom(rom, addon) { if (!addon) return rom; const out = new Uint8Array(rom.length + addon.length + 12); out.set(rom); out.set(addon, rom.length); new DataView(out.buffer).setUint32(rom.length + addon.length, addon.length); out.set(strToU8(TAIL), out.length - 8); return out; }
+export function splitRom(b) {
+  const n = b.length; if (n < 1024 || [...TAIL].some((c, i) => b[n - 8 + i] !== c.charCodeAt(0))) return { rom: b, addon: null };
+  const len = new DataView(b.buffer, b.byteOffset).getUint32(n - 12), at = n - 12 - len; return { rom: b.subarray(0, at), addon: b.subarray(at, n - 12) };
+}
+
 const isHash = h => typeof h === 'string' && /^[0-9a-f]{16}$/.test(h);
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
@@ -66,6 +93,9 @@ export function checkPack(p, fileNames) {
   else p.roms.forEach((r, i) => { if (typeof r.label !== 'string' || !/^[0-9a-f]{64}$/.test(r.sha256 || '')) say(`roms[${i}] needs a label and a sha256`); });
   if (p.cpu !== undefined && !speedOk(p.cpu)) say('"cpu" must be a number from 1.1 to 2, in steps of 0.1. Leave it out for the speed of the console');
   if (p.area !== undefined && (!Array.isArray(p.area) || !p.area.length || p.area.length > 8 || p.area.some(a => { const [W, H] = a?.of || [], [x, y, w, h] = a?.show || []; return !int(W, 256, 320) || !int(H, 192, 240) || !int(x, 0, W) || !int(y, 0, H) || !int(w, 64, W - x) || !int(h, 64, H - y) || (a.always !== undefined && typeof a.always !== 'boolean'); }))) say('"area" needs 1 to 8 parts of the screen, each with "of" (its size) and "show" (x, y, width and height)');
+  if (p.addon !== undefined && (typeof p.addon?.name !== 'string' || !p.addon.name.trim() || p.addon.name.length > 60 || typeof p.addon.file !== 'string' || !ADDON_FILE.test(p.addon.file))) say('"addon" needs a name and a file, such as addon/level-5.addon'); else if (p.addon && fileNames && !has.has(p.addon.file)) say(`addon: ${p.addon.file} is missing`);
+  if (p.stages !== undefined) checkStages(p.stages).forEach(m => say('"stages": ' + m));
+  if (p.cheats !== undefined) checkCheats(p.cheats).forEach(m => say('"cheats": ' + m));
   const file = (f, where) => {
     if (typeof f !== 'string' || !IMG.test(f) || f.includes('..')) say(`${where}: "${f}" is not an allowed file name`);
     else if (fileNames && !has.has(f)) say(`${where}: ${f} is missing`);
@@ -147,6 +177,56 @@ export function zipPack(json, files) {
 }
 
 export const hexColor = c => c ? [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)] : null;
+
+// Button presses: how long each combination was held. Both players in one number.
+export const packPads = pads => { const out = []; for (let i = 0; i < pads.length; i += 2) { const v = pads[i] + pads[i + 1] * 65536, n = out.length; if (n && out[n - 2] === v) out[n - 1]++; else out.push(v, 1); } return out; };
+export const openPads = l => { let n = 0; for (let i = 1; i < l.length; i += 2) n += l[i]; const out = new Uint16Array(n * 2); let o = 0; for (let i = 0; i < l.length; i += 2) for (let k = 0; k < l[i + 1]; k++, o += 2) { out[o] = l[i]; out[o + 1] = l[i] / 65536; } return out; };
+
+// Stages: a way into every stage of a game. The presses start a new game, and while it loads, its stage number gets
+// another value. { pads, at, until, to, ram, size, set, list: [{ name, value }] }: the number is in memory at 'ram' and
+// is set in every frame from 'at' up to 'until'; at frame 'to' the player takes over. 'set': whatever else has to change.
+export function checkStages(s) {
+  const frame = (v, a = 0) => int(v, a, 36000), pads = Array.isArray(s?.pads) && s.pads.length && s.pads.length % 2 === 0 && s.pads.length <= 4000 && s.pads.every((v, i) => i % 2 ? int(v, 1, 36000) : int(v, 0, 2 ** 32 - 1));
+  if (!pads) return ['its button presses are not valid']; if (!frame(s.at) || !frame(s.until, s.at + 1) || !frame(s.to, s.until)) return ['its frames are not valid'];
+  if (!/^[0-9a-f]{4}$/i.test(s.ram || '') || ![1, 2].includes(s.size ?? 1)) return ['its place in memory is not valid'];
+  if (s.set !== undefined && (!Array.isArray(s.set) || s.set.length > 200 || s.set.some(q => !Array.isArray(q) || q.length !== 4 || !frame(q[0]) || !frame(q[1]) || !int(q[2], 0, 0xffff) || !int(q[3], 0, 255)))) return ['its memory changes are not valid'];
+  if (!Array.isArray(s.list) || !s.list.length || s.list.length > 100 || s.list.some(l => typeof l?.name !== 'string' || !l.name.trim() || l.name.length > 40 || !int(l.value, 0, (s.size ?? 1) === 2 ? 0xffff : 0xff))) return ['its list is not valid']; return [];
+}
+// The recording that leads to one of them
+export function stageRec(s, value) {
+  const a = parseInt(s.ram, 16), bytes = (s.size ?? 1) === 2 ? [value >> 8, value & 255] : [value], own = openPads(s.pads), pads = new Uint16Array((s.to + 240) * 2); pads.set(own.subarray(0, pads.length)); return { pads, set: [...(s.set || []), ...bytes.map((v, i) => [s.at, s.until, a + i, v])] };
+}
+// Reads the stages from recordings: the Studio goes into every stage in the same way, with only one number that differs.
+// levels: how many it said it found. Whatever doesn't fit with that is no list of stages.
+export function stagesFrom(recs, levels) {
+  const by = new Map(); if (!(levels > 1)) return null;
+  for (const r of recs) if (!(r.from >= 0) && !r.begin) for (const q of r.set || []) if (q[1] === q[0] + 1 && q[3] < 64) { const k = q[0] + ' ' + q[2]; if (!by.has(k)) by.set(k, []); by.get(k).push([r, q]); }
+  for (const l of by.values()) {
+    const seen = new Set(l.map(([, q]) => q[3])); if (seen.size !== levels || l.length !== levels) continue; const [[one, [at, , a]]] = l; let n = Math.min(...l.map(([r]) => r.pads.length >> 1)); if (n <= at + 1) continue;
+    for (let i = 0; i < n * 2; i++) if (l.some(([r]) => r.pads[i] !== one.pads[i])) { n = i >> 1; break; } if (n <= at + 1) continue; const set = one.set.filter(q => q[0] <= at && !(q[0] === at && q[2] === a)).map(q => [q[0], Math.min(q[1], n), q[2], q[3]]);
+    const s = { pads: packPads(one.pads.slice(0, n * 2)), at, until: at + 1, to: n, ram: a.toString(16).toUpperCase().padStart(4, '0'), ...(set.length ? { set } : {}), list: [...seen].sort((x, y) => x - y).map((value, i) => ({ name: `Level ${i + 1}`, value })) }; if (!checkStages(s).length) return s;
+  }
+  return null;
+}
+
+// Cheats: [{ name, codes, off }]. The codes are written as in lists for the Action Replay: FF0834:0027 keeps a number of
+// two bytes in place, FF7E55:FF one byte. off: written once when the cheat is switched off. Only the console's work
+// memory, which starts with FF: other codes change the cartridge.
+export function openCodes(list) {
+  return list.flatMap(t => {
+    const s = String(t).trim().toUpperCase(), m = /^\$?([0-9A-F]{6})[ :=]?([0-9A-F]{4}|[0-9A-F]{2})$/.exec(s); if (!m && /^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(s)) throw new Error(`${s} is a Game Genie code, and those change the cartridge. Look for an Action Replay code of this game that starts with FF, like FF0834:0027.`);
+    if (!m) throw new Error(`"${s.slice(0, 30)}" is not a code. It should look like FF0834:0027 or FF7E55:FF.`); if (!m[1].startsWith('FF')) throw new Error(`${s} changes the cartridge. Only codes that start with FF work here.`);
+    const a = parseInt(m[1].slice(2), 16), v = parseInt(m[2], 16); if (m[2].length === 2) return [[a, v]]; if (a & 1) { if (v > 255) throw new Error(`${s} is not possible: a number of two bytes can't start there.`); return [[a, v]]; } return [[a, v >> 8], [a + 1, v & 255]];
+  });
+}
+export function checkCheats(l) {
+  if (!Array.isArray(l) || !l.length || l.length > 60) return ['there should be a list with 1 to 60 of them'];
+  const codes = c => Array.isArray(c) && c.length > 0 && c.length <= 40 && c.every(t => typeof t === 'string');
+  for (const c of l) { if (typeof c?.name !== 'string' || !c.name.trim() || c.name.length > 40) return ['each needs a name of at most 40 characters']; if (!codes(c.codes) || (c.off !== undefined && !codes(c.off))) return [`${c.name}: it needs a list of codes`]; try { openCodes(c.codes); openCodes(c.off || []); } catch (e) { return [`${c.name}: ${e.message}`]; } }
+  return [];
+}
+// A list for one game, as in the cheats folder of the packs repository
+export function checkCheatFile(j) { const e = []; if (typeof j?.game !== 'string' || !j.game.trim()) e.push('"game" is missing'); if (!Array.isArray(j?.roms) || !j.roms.length || j.roms.some(r => !/^[0-9a-f]{64}$/.test(r?.sha256 || ''))) e.push('"roms" needs a sha256'); return [...e, ...checkCheats(j?.cheats)]; }
 
 // Conditions on game memory. They are switched off when the ROM revision is not the listed one.
 export function whenTrue(w, ram, exact) {

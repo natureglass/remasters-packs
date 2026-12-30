@@ -28,9 +28,14 @@ To repair a mistake in a published starter, the owner of this repository can sta
 
 See [the format](https://github.com/natureglass/remasters/blob/main/docs/starters.md).
 
+## Cheats
+
+`cheats/<game>.json` lists the cheats for one version of a game. Copy the file of another game, put in the `sha256` and label of the ROM (both are in its starter, or in `pack.json` of a remaster), and add codes in Action Replay style that start with FF. Try them first with **Add a code** in the player. See [the format](https://github.com/natureglass/remasters/blob/main/docs/pack-format.md#cheats).
+
 ## What is accepted
 
 - Pictures, music and text only. No ROMs, no original graphics or music, no scripts.
+- An add-on (such as another level) only if you made it yourself, or have permission from whoever owns the original.
 - Art you made or may share, with credits and a licence in the pack.
 - Homebrew and games whose owners allow it are welcome. For other games, expect us to be careful: redrawn characters still belong to someone.
 

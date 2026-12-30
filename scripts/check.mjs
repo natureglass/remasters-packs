@@ -1,7 +1,7 @@
 // Checks every remaster in packs/ and every starter. Run with: npm run check
 // --published compares the starters with those on the site (or at the address that follows it). Starters only grow.
 // ALLOW_REPLACE=true lets one through that takes something away. Only the owner can start that, from the Actions page.
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { checkPack, checkStarter, checkGrown, grownBy, LIMITS } from './lib/hd/pack.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { checkPack, checkStarter, checkGrown, grownBy, readAddon, checkStages, checkCheatFile, LIMITS } from './lib/hd/pack.js';
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d, b = d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name), b) : [path.relative(b, path.join(d, e.name)).split(path.sep).join('/')]);
 
@@ -11,6 +11,9 @@ export function findPacks(root = ROOT) {
   return out;
 }
 export function findStarters(root = ROOT) { const base = path.join(root, 'starters'); return fs.existsSync(base) ? fs.readdirSync(base).sort().filter(n => fs.statSync(path.join(base, n)).isDirectory()).map(n => ({ name: n, dir: path.join(base, n) })) : []; }
+// Cheats: one file for each game, cheats/<game>.json
+export function findCheats(root = ROOT) { const base = path.join(root, 'cheats'); return fs.existsSync(base) ? fs.readdirSync(base).sort().map(f => ({ name: f, file: path.join(base, f) })) : []; }
+export function checkCheatList({ name, file }) { if (!/^[a-z0-9-]+\.json$/.test(name)) return ['its name should be in small letters with hyphens, like my-game.json']; try { return checkCheatFile(JSON.parse(fs.readFileSync(file, 'utf8'))); } catch { return ['it is not valid JSON']; } }
 // Browsers call a second download "starter (1).json". Dropped here, it takes the place of starter.json: the one with the
 // highest number is the newest.
 export function tidyStarters(root = ROOT) {
@@ -18,7 +21,8 @@ export function tidyStarters(root = ROOT) {
 }
 // Every ROM has one starter, with the official sheets of that game.
 export function checkStarterDir(dir) {
-  const files = walk(dir), e = files.filter(f => !/^(starter\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. A folder holds one starter.json, and nothing with pictures`); if (!files.includes('starter.json')) return [...e, 'starter.json is missing'];
+  const files = walk(dir), e = files.filter(f => !/^((starter|stages)\.json|README\.md)$/.test(f)).map(f => `${f} is not allowed. A folder holds one starter.json, a stages.json if you like, and nothing with pictures`); if (!files.includes('starter.json')) return [...e, 'starter.json is missing'];
+  if (files.includes('stages.json')) try { e.push(...checkStages(JSON.parse(fs.readFileSync(path.join(dir, 'stages.json'), 'utf8'))).map(m => 'stages.json: ' + m)); } catch { e.push('stages.json is not valid JSON'); }
   try { e.push(...checkStarter(JSON.parse(fs.readFileSync(path.join(dir, 'starter.json'), 'utf8')))); } catch { e.push('starter.json is not valid JSON'); } return e;
 }
 // The starters that everybody uses now, straight from the site. What was in an earlier commit doesn't count: that may
@@ -58,8 +62,9 @@ export function checkDir(dir) {
     const b = fs.readFileSync(path.join(dir, f)); bytes += b.length;
     if (f === 'pack.json' || f === 'about.json') continue;
     if (/^(img\/.+|preview)\.(png|webp)$/.test(f)) { const s = imageSize(b); if (!s) e.push(`${f} is not a real PNG or WebP picture`); else if (Math.max(...s) > LIMITS.image) e.push(`${f} is larger than ${LIMITS.image} pixels`); else size[f] = s; }
+    else if (f === json.addon?.file) { try { readAddon(new Uint8Array(b)); } catch (x) { e.push(`${f}: ${x.message}`); } }
     else if (/^music\/.+\.(ogg|mp3|m4a|wav)$/.test(f)) { if (!isAudio(b)) e.push(`${f} is not a real sound file`); }
-    else if (!/^(README\.md|LICENSE(\.txt|\.md)?)$/i.test(f)) e.push(`${f} is not allowed. Packs hold pictures, music and text only: no ROMs, scripts or programs`);
+    else if (!/^(README\.md|LICENSE(\.txt|\.md)?)$/i.test(f)) e.push(`${f} is not allowed. Packs hold pictures, music, text and the add-on they name: no ROMs, scripts or programs`);
     if (b.length > 0x200 && b.toString('latin1', 0x100, 0x104) === 'SEGA') e.push(`${f} looks like a ROM`);
   }
   if (bytes > LIMITS.bytes) e.push(`the pack is ${(bytes / 1048576).toFixed(0)} MB; the limit is ${LIMITS.bytes / 1048576} MB`);
@@ -90,6 +95,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     } catch (e) { console.log('FAIL ' + e.message); bad++; }
   }
   for (const s of starters) say(s.name, s.errors);
+  const lists = findCheats(), roms = new Map(); for (const l of lists) { const e = checkCheatList(l); if (!e.length) for (const r of JSON.parse(fs.readFileSync(l.file, 'utf8')).roms) { if (roms.has(r.sha256)) e.push(`${roms.get(r.sha256)} is for the same ROM`); roms.set(r.sha256, l.name); } console.log(e.length ? `FAIL cheats/${l.name}\n` + e.map(x => '  - ' + x).join('\n') : `ok   cheats/${l.name}`); bad += e.length; }
   if (process.env.GITHUB_STEP_SUMMARY && at > 0) { const l = starters.filter(s => s.errors.length).map(s => `- **${s.name}** was refused:\n${s.errors.map(x => '  - ' + x).join('\n')}`); fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Starters\n\n${[...l, report].filter(Boolean).join('\n') || 'No changes.'}\n`); }
-  console.log(`${packs.length + starters.length} checked`); process.exit(bad ? 1 : 0);
+  console.log(`${packs.length + starters.length + lists.length} checked`); process.exit(bad ? 1 : 0);
 }

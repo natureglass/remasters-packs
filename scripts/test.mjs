@@ -15,4 +15,8 @@ const rom = Buffer.alloc(1024); rom.write('SEGA MEGA DRIVE', 0x100); fs.writeFil
 { // a second download has another name
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'st-')), d = t + '/starters/g'; for (const names of [['starter.json', 'starter (1).json', 'starter (12).json'], ['starter.json', 'starter(12).json'], ['starter.json', 'starter-12.json']]) { fs.mkdirSync(d, { recursive: true }); names.forEach(n => fs.writeFileSync(path.join(d, n), n)); assert.equal(tidyStarters(t).length, 1); assert.deepEqual(fs.readdirSync(d), ['starter.json']); assert.equal(fs.readFileSync(d + '/starter.json', 'utf8'), names.at(-1)); assert.deepEqual(tidyStarters(t), []); }
 }
+{ // cheats: one file for each game
+  const { findCheats, checkCheatList } = await import('./check.mjs'), { buildIndex } = await import('./index.mjs'), t = fs.mkdtempSync(path.join(os.tmpdir(), 'ch-')); fs.mkdirSync(t + '/cheats'); const good = { game: 'G', roms: [{ sha256: 'a'.repeat(64), label: 'x' }], cheats: [{ name: 'Lives', codes: ['FF0838:0009'] }] }, put = (n, j) => fs.writeFileSync(`${t}/cheats/${n}`, typeof j === 'string' ? j : JSON.stringify(j));
+  put('a-game.json', good); assert.deepEqual(checkCheatList(findCheats(t)[0]), []); assert.deepEqual(buildIndex(t).cheats, [{ game: 'G', roms: ['a'.repeat(64)], list: good.cheats }]); for (const [n, j] of [['A Game.json', good], ['b.txt', good], ['c.json', '{'], ['d.json', { ...good, cheats: [{ name: 'x', codes: ['ALCA-AA4T'] }] }], ['e.json', { ...good, roms: [] }]]) { put(n, j); assert.ok(checkCheatList({ name: n, file: `${t}/cheats/${n}` }).length, n); }
+}
 console.log('ok');
