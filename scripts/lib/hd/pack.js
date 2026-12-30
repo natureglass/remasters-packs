@@ -3,6 +3,9 @@ import { unzipSync, zipSync, strToU8, strFromU8 } from '../../vendor/fflate.js';
 
 export const FORMAT = 1;
 export const LIMITS = { bytes: 96 * 1024 * 1024, files: 2000, image: 16384, scale: 8 };
+// How fast the main processor may run: 1 is the speed of the console
+export const SPEEDS = [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2];
+export const speedOk = v => v !== 1 && SPEEDS.includes(v);
 const IMG = /^(img|music)\/[A-Za-z0-9._ \/-]+\.(png|webp|ogg|mp3|m4a|wav)$/;
 const CHANNELS = ['fm1', 'fm2', 'fm3', 'fm4', 'fm5', 'fm6', 'psg1', 'psg2', 'psg3', 'noise'];
 export const channelMask = list => (list || []).reduce((m, c) => m | (1 << CHANNELS.indexOf(c)), 0);
@@ -61,6 +64,8 @@ export function checkPack(p, fileNames) {
   if (!int(p.scale, 1, LIMITS.scale)) say(`"scale" must be a whole number from 1 to ${LIMITS.scale}`);
   if (!Array.isArray(p.roms) || !p.roms.length) say('"roms" needs at least one entry');
   else p.roms.forEach((r, i) => { if (typeof r.label !== 'string' || !/^[0-9a-f]{64}$/.test(r.sha256 || '')) say(`roms[${i}] needs a label and a sha256`); });
+  if (p.cpu !== undefined && !speedOk(p.cpu)) say('"cpu" must be a number from 1.1 to 2, in steps of 0.1. Leave it out for the speed of the console');
+  if (p.area !== undefined && (!Array.isArray(p.area) || !p.area.length || p.area.length > 8 || p.area.some(a => { const [W, H] = a?.of || [], [x, y, w, h] = a?.show || []; return !int(W, 256, 320) || !int(H, 192, 240) || !int(x, 0, W) || !int(y, 0, H) || !int(w, 64, W - x) || !int(h, 64, H - y) || (a.always !== undefined && typeof a.always !== 'boolean'); }))) say('"area" needs 1 to 8 parts of the screen, each with "of" (its size) and "show" (x, y, width and height)');
   const file = (f, where) => {
     if (typeof f !== 'string' || !IMG.test(f) || f.includes('..')) say(`${where}: "${f}" is not an allowed file name`);
     else if (fileNames && !has.has(f)) say(`${where}: ${f} is missing`);
@@ -158,7 +163,7 @@ export const STARTER = 'remasters-starter', STARTER_FORMAT = 2;
 export function checkStarter(j) {
   const e = [], hash = h => typeof h === 'string' && /^[0-9a-f]{16}$/.test(h); if (j?.kind !== STARTER || j.format !== STARTER_FORMAT) return ['This is not a starter'];
   if (!j.game) e.push('"game" is missing'); if (!Array.isArray(j.roms) || !j.roms.length || j.roms.some(r => !/^[0-9a-f]{64}$/.test(r.sha256 || ''))) e.push('"roms" needs a sha256'); for (const k of ['objects', 'scenes', 'tiles', 'walls', 'recordings', 'palettes', 'sheets']) if (!Array.isArray(j[k])) e.push(`"${k}" is missing`); if (e.length) return e;
-  if (j.objects.some(o => !o.frames?.length || o.frames.some(f => f.pieces.some(q => !hash(q[0]))))) e.push('an object is not valid'); if (j.scenes.some(s => s.tiles.some(h => !hash(h)))) e.push('a background is not valid'); if (j.recordings.some((r, i) => !Array.isArray(r.pads) || (r.from !== undefined && !(Number.isInteger(r.from) && r.from >= -1 && r.from < i)))) e.push('a recording is not valid'); const names = new Set(j.sheets.map(g => g.name)), codes = new Set(j.sheets.map(g => g.code)); if (!j.sheets.length || j.sheets.some(g => !/^(sprites|walls|scenes|letters)-\d+$/.test(g.name) || !/^[0-9a-z]{5}$/.test(g.code || '') || !Array.isArray(g.items) || !g.items.length)) e.push('a sheet is not valid'); else if (names.size < j.sheets.length || codes.size < j.sheets.length) e.push('two sheets have the same name or code'); if (j.recordings.some(r => r.state || r.begin)) e.push('recordings must start at power-on: a saved state holds parts of the game');
+  if (j.objects.some(o => !o.frames?.length || o.frames.some(f => f.pieces.some(q => !hash(q[0]))))) e.push('an object is not valid'); if (j.scenes.some(s => s.tiles.some(h => !hash(h)))) e.push('a background is not valid'); if (j.recordings.some((r, i) => !Array.isArray(r.pads) || (r.from !== undefined && !(Number.isInteger(r.from) && r.from >= -1 && r.from < i)))) e.push('a recording is not valid'); const names = new Set(j.sheets.map(g => g.name)), codes = new Set(j.sheets.map(g => g.code)); if (!j.sheets.length || j.sheets.some(g => !/^(sprites|walls|scenes|letters)-\d+$/.test(g.name) || !/^[0-9a-z]{5}$/.test(g.code || '') || !Array.isArray(g.items) || !g.items.length)) e.push('a sheet is not valid'); else if (names.size < j.sheets.length || codes.size < j.sheets.length) e.push('two sheets have the same name or code'); if (j.recordings.some(r => r.clock !== undefined && !speedOk(r.clock))) e.push('a recording has a speed that can\'t be used'); if (j.recordings.some(r => r.state || r.begin)) e.push('recordings must start at power-on: a saved state holds parts of the game');
   if (!e.length) { // whatever is on a sheet must be in the lists as well
     const keys = new Set(j.objects.flatMap(o => o.frames.map(frameKey))), ids = { tile: new Set(j.tiles.map(t => t[0])), scene: new Set(j.scenes.map(s => s.id)), wall: new Set(j.walls.map(b => b.id)) }, lost = j.sheets.find(g => g.items.some(it => it.t === 'frame' ? !keys.has(it.key) : !ids[it.t]?.has(it.id))); if (lost) e.push(`sheet ${lost.name} has something on it that is not in the lists`);
     if ([...j.objects.flatMap(o => o.frames.map(f => f.palette)), ...j.scenes.map(s => s.palette), ...j.walls.map(b => b.palette), ...j.tiles.map(t => t[2])].some(i => !j.palettes[i])) e.push('a palette is missing');
