@@ -43,10 +43,11 @@
      "id": "xenon-2-xenon2-hd-natureglass",
      "name": "Xenon2 HD",
      "author": "Natureglass",
-     "version": "1.0.4",
+     "version": "1.0.5",
      "licence": "CC BY 4.0",
      "style": "Faithful",
      "coverage": 29,
+     "addon": "Level 5",
      "recommended": false,
      "roms": [
       {
@@ -77,7 +78,85 @@
    ],
    "sheets": 138,
    "rev": "138-pn0ol",
-   "path": "starters/xenon-2/starter.json"
+   "path": "starters/xenon-2/starter.json",
+   "stages": {
+    "pads": [
+     128,
+     8,
+     0,
+     148,
+     128,
+     8,
+     0,
+     148,
+     128,
+     8,
+     0,
+     148,
+     128,
+     8,
+     0,
+     124
+    ],
+    "at": 300,
+    "until": 560,
+    "to": 600,
+    "ram": "096E",
+    "size": 2,
+    "list": [
+     {
+      "name": "Level 1",
+      "value": 1
+     },
+     {
+      "name": "Level 2",
+      "value": 2
+     },
+     {
+      "name": "Level 3",
+      "value": 3
+     },
+     {
+      "name": "Level 4",
+      "value": 4
+     }
+    ]
+   }
+  }
+ ],
+ "cheats": [
+  {
+   "game": "Xenon 2: Megablast",
+   "roms": [
+    "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
+   ],
+   "list": [
+    {
+     "name": "Can't be hurt",
+     "codes": [
+      "FF7E55:FF"
+     ],
+     "off": [
+      "FF7E55:00"
+     ]
+    },
+    {
+     "name": "Unlimited lives",
+     "codes": [
+      "FF7E54:FF"
+     ],
+     "off": [
+      "FF7E54:00"
+     ]
+    },
+    {
+     "name": "Unlimited money",
+     "codes": [
+      "FF0808:0001",
+      "FF080A:869F"
+     ]
+    }
+   ]
   }
  ]
 }
