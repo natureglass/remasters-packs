@@ -43,7 +43,7 @@
      "id": "xenon-2-xenon2-hd-natureglass",
      "name": "Xenon2 HD",
      "author": "Natureglass",
-     "version": "1.0.3",
+     "version": "1.0.4",
      "licence": "CC BY 4.0",
      "style": "Faithful",
      "coverage": 29,
@@ -75,8 +75,8 @@
      "sha256": "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
     }
    ],
-   "sheets": 129,
-   "rev": "129-tuee2",
+   "sheets": 138,
+   "rev": "138-pn0ol",
    "path": "starters/xenon-2/starter.json"
   }
  ]
