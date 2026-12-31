@@ -68,7 +68,7 @@ export function checkDir(dir) {
     if (b.length > 0x200 && b.toString('latin1', 0x100, 0x104) === 'SEGA') e.push(`${f} looks like a ROM`);
   }
   if (bytes > LIMITS.bytes) e.push(`the pack is ${(bytes / 1048576).toFixed(0)} MB; the limit is ${LIMITS.bytes / 1048576} MB`);
-  const text = JSON.stringify(json); for (const f of files) if (/^(img|music)\//.test(f) && !text.includes(JSON.stringify(f))) console.log(`     note: ${f} is not used by the pack and can be deleted`);
+  const readme = files.find(f => /^README\.md$/i.test(f)), text = JSON.stringify(json) + (readme ? fs.readFileSync(path.join(dir, readme), 'utf8').replace(/img\/[\w./-]+/g, m => `"${m}"`) : ''); for (const f of files) if (/^(img|music)\//.test(f) && !text.includes(JSON.stringify(f))) console.log(`     note: ${f} is not used by the pack and can be deleted`);
   if (!e.length) {
     const inside = (f, x, y, w, h, who) => { const s = size[f]; if (s && (x + w > s[0] || y + h > s[1])) e.push(`${who}: the area lies outside ${f}`); };
     // no hd: an object that is only there for its effect

@@ -10,7 +10,7 @@ Every remaster has a post under [Discussions](../../discussions). React with a t
 
 1. Finish it in the Studio and choose **Save remaster**.
 2. Unpack the zip into `packs/<game>/<your-remaster>/`, in small letters with hyphens.
-3. Optional: add an `about.json` with `{ "gameTitle": "The game", "about": "One or two sentences." }`. For a free game, add `"home": "https://..."` with the page of its maker, and the front page links to it.
+3. Optional: add an `about.json` with `{ "gameTitle": "The game", "about": "One or two sentences." }`. For a free game, add `"home": "https://..."` with the page of its maker, and the front page links to it. A `README.md` shows up on the page of your remaster, and `preview.webp` is its picture in the list. The Studio makes that picture for you.
 4. Open a pull request. A check tells you if something is wrong.
 
 You can have several remasters for the same game. To update one, replace its files and raise the version.
