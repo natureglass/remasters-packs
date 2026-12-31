@@ -61,6 +61,8 @@ export function writeAddon({ size, parts, stages }) {
   new DataView(body.buffer).setUint32(0, head.length); body.set(head, 4); let o = 4 + head.length; for (const p of parts) { body.set(p.data, o); o += p.data.length; }
   const z = zlibSync(body, { level: 9 }), out = new Uint8Array(ADDON.length + z.length); out.set(strToU8(ADDON)); out.set(z, ADDON.length); return out;
 }
+// Is it there in HD only, or in Classic too?
+export const hdOnly = addon => !!addon?.parts.some(p => p.when?.includes('hd'));
 export function readAddon(bytes) {
   const bad = m => { throw new Error('This add-on can\'t be used: ' + m); }; if (!starts(bytes, ADDON)) bad('it is not an add-on file.'); if (bytes.length > LIMITS.addon) bad('it is too large.');
   let b, j, at; try { b = unzlibSync(bytes.subarray(ADDON.length), { out: new Uint8Array(LIMITS.addon * 2 + 1) }); const n = new DataView(b.buffer, b.byteOffset).getUint32(0); j = JSON.parse(strFromU8(b.subarray(4, 4 + n))); at = 4 + n; } catch { bad('it is damaged.'); }
