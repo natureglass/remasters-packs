@@ -131,6 +131,7 @@ export function checkPack(p, fileNames) {
     const of = [].concat(f?.object ?? []); if (!of.length || of.length > 200) say(`${w}: needs an object`); of.forEach(t => { if (typeof t !== 'string' || !/^\S+(?: \d+(?:-\d+)?)?$/.test(t) || !ids.has(t.split(' ')[0])) say(`${w}: there is no object "${t}"`); }); if (!['explosion', 'trail', 'flame', 'glow'].includes(f?.effect)) say(`${w}: "${f?.effect}" is not an effect`); else if (f.on !== undefined && !(f.effect === 'explosion' ? ['appear', 'gone'] : ['always']).includes(f.on)) say(`${w}: "on" is not valid`);
     if (!num(f?.size, 0.1, 6) || !num(f?.time, 2, 240) || !num(f?.strength, 0, 2) || !num(f?.angle, 0, 360) || !num(f?.rough, 0, 1) || !num(f?.bend, 0, 1) || !num(f?.long, 1, 256) || !num(f?.wide, 1, 128) || !num(f?.x, -128, 128) || !num(f?.y, -128, 128)) say(`${w}: size, time, strength, angle, rough, bend, long, wide, x or y is not valid`); if (f?.colors !== undefined && (!Array.isArray(f.colors) || f.colors.length !== 3 || f.colors.some(c => !/^[0-9a-f]{6}$/.test(c)))) say(`${w}: colors must be 3 entries`);
   });
+  if (p.atmosphere !== undefined) checkAtmosphere(p.atmosphere, when).forEach(m => say('"atmosphere": ' + m));
   (p.scenes || []).forEach((s, i) => {
     const w = `scene "${s?.id ?? i}"`;
     if (typeof s?.id !== 'string' || !int(s.w, 1, 4096) || !int(s.h, 1, 1024) || !['A', 'B', 'W'].includes(s.plane)) return say(`${w}: id, plane or size is not valid`);
@@ -147,6 +148,23 @@ export function checkPack(p, fileNames) {
   }
   (p.music || []).forEach((m, i) => { const w = `music "${m?.name ?? i}"`; file(m?.file, w); if (!m?.when) say(`${w}: needs a "when" rule`); when(m?.when, w); if ((m?.mute || []).some(c => !CHANNELS.includes(c))) say(`${w}: unknown channel`); });
   return e;
+}
+
+// Atmosphere: what surrounds the game in a stage. The first one whose 'when' fits is taken. Each part is optional, and so is
+// every setting in it: [least, most]. See atmosphere.js.
+const AIR = {
+  sky: { strength: [0, 2], stars: [0, 1.3], speed: [0, 10], colors: 3 }, planet: { size: [4, 200], x: [-200, 520], y: [-200, 440], speed: [0, 20], colors: 2 }, fog: { strength: [0, 1.5], front: [0, 1], speed: [0, 10], rise: [0, 1], color: 1 },
+  beams: { strength: [0, 2], from: [-200, 520], speed: [0, 10], color: 1 }, specks: { strength: [0, 2], size: [0.2, 4], speed: [0, 10], color: 1, kind: ['spores', 'fireflies', 'embers', 'dust', 'bubbles'] }, storm: { strength: [0, 2], every: [1, 60], color: 1 },
+  light: { dark: [0, 0.95], strength: [0, 3] }, glitter: { strength: [0, 1] }, shadow: { strength: [0, 1] },
+};
+function checkAtmosphere(l, when) {
+  if (!Array.isArray(l) || !l.length || l.length > 100) return ['there should be a list with 1 to 100 of them']; const e = [], hex = c => typeof c === 'string' && /^[0-9a-f]{6}$/.test(c);
+  l.forEach((m, i) => {
+    const w = m?.name || `number ${i + 1}`; if (!m || typeof m !== 'object') return e.push(`${w} is not valid`); if (m.name !== undefined && (typeof m.name !== 'string' || m.name.length > 40)) e.push(`${w}: its name is not valid`); when(m.when, `atmosphere ${w}`);
+    if (m.free !== undefined && (!Array.isArray(m.free) || m.free.length !== 2 || !m.free.every(v => int(v, 0, 120)))) e.push(`${w}: "free" needs two numbers of lines, for the top and the bottom`);
+    for (const k in m) { if (['name', 'when', 'free'].includes(k)) continue; const A = AIR[k]; if (!A || !m[k] || typeof m[k] !== 'object') { e.push(`${w}: "${k}" is not a part of an atmosphere`); continue; }
+      for (const s in m[k]) { const r = A[s], v = m[k][s], ok = s === 'colors' ? r && Array.isArray(v) && v.length === r && v.every(hex) : s === 'color' ? r && hex(v) : s === 'kind' ? r?.includes(v) : r && typeof v === 'number' && v >= r[0] && v <= r[1]; if (!ok) e.push(`${w}: "${s}" of the ${k} is not valid`); } }
+  }); return e;
 }
 
 // A loaded pack is { json, file(name) -> Promise<Blob> }.
@@ -191,7 +209,7 @@ export function checkStages(s) {
   const frame = (v, a = 0) => int(v, a, 36000), pads = Array.isArray(s?.pads) && s.pads.length && s.pads.length % 2 === 0 && s.pads.length <= 4000 && s.pads.every((v, i) => i % 2 ? int(v, 1, 36000) : int(v, 0, 2 ** 32 - 1));
   if (!pads) return ['its button presses are not valid']; if (!frame(s.at) || !frame(s.until, s.at + 1) || !frame(s.to, s.until)) return ['its frames are not valid'];
   if (!/^[0-9a-f]{4}$/i.test(s.ram || '') || ![1, 2].includes(s.size ?? 1)) return ['its place in memory is not valid'];
-  if (s.set !== undefined && (!Array.isArray(s.set) || s.set.length > 200 || s.set.some(q => !Array.isArray(q) || q.length !== 4 || !frame(q[0]) || !frame(q[1]) || !int(q[2], 0, 0xffff) || !int(q[3], 0, 255)))) return ['its memory changes are not valid'];
+  if (s.set !== undefined && (!Array.isArray(s.set) || s.set.length > 200 || s.set.some(q => !Array.isArray(q) || q.length !== 4 || !frame(q[0]) || !frame(q[1]) || !(int(q[2], 0, 0xffff) || int(q[2], CART, CART + 0x3fffff)) || !int(q[3], 0, 255)))) return ['its memory changes are not valid'];
   if (!Array.isArray(s.list) || !s.list.length || s.list.length > 100 || s.list.some(l => typeof l?.name !== 'string' || !l.name.trim() || l.name.length > 40 || !int(l.value, 0, (s.size ?? 1) === 2 ? 0xffff : 0xff))) return ['its list is not valid']; return [];
 }
 // The recording that leads to one of them
@@ -212,18 +230,19 @@ export function stagesFrom(recs, levels) {
 }
 
 // Cheats: [{ name, codes, off }]. The codes are written as in lists for the Action Replay: FF0834:0027 keeps a number of
-// two bytes in place, FF7E55:FF one byte. off: written once when the cheat is switched off. Only the console's work
-// memory, which starts with FF: other codes change the cartridge.
+// two bytes in place, FF7E55:FF one byte. off: written once when the cheat is switched off. An address that starts with
+// FF is in the console's work memory. A lower one is in the cartridge, which is as it was again once the cheat is off.
+export const CART = 0x1000000; // added to an address in the cartridge, to tell the two apart
 export function openCodes(list) {
   return list.flatMap(t => {
-    const s = String(t).trim().toUpperCase(), m = /^\$?([0-9A-F]{6})[ :=]?([0-9A-F]{4}|[0-9A-F]{2})$/.exec(s); if (!m && /^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(s)) throw new Error(`${s} is a Game Genie code, and those change the cartridge. Look for an Action Replay code of this game that starts with FF, like FF0834:0027.`);
-    if (!m) throw new Error(`"${s.slice(0, 30)}" is not a code. It should look like FF0834:0027 or FF7E55:FF.`); if (!m[1].startsWith('FF')) throw new Error(`${s} changes the cartridge. Only codes that start with FF work here.`);
-    const a = parseInt(m[1].slice(2), 16), v = parseInt(m[2], 16); if (m[2].length === 2) return [[a, v]]; if (a & 1) { if (v > 255) throw new Error(`${s} is not possible: a number of two bytes can't start there.`); return [[a, v]]; } return [[a, v >> 8], [a + 1, v & 255]];
+    const s = String(t).trim().toUpperCase(), m = /^\$?([0-9A-F]{6})[ :=]?([0-9A-F]{4}|[0-9A-F]{2})$/.exec(s); if (!m && /^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(s)) throw new Error(`${s} is a Game Genie code, which looks different. Look for an Action Replay code of this game, like FF0834:0027.`);
+    if (!m) throw new Error(`"${s.slice(0, 30)}" is not a code. It should look like FF0834:0027 or FF7E55:FF.`); const to = parseInt(m[1], 16), ram = to >= 0xff0000; if (!ram && to >= 0x400000) throw new Error(`${s} is not possible: an address starts with FF, or lies in the cartridge, below 400000.`);
+    const a = ram ? to - 0xff0000 : to + CART, v = parseInt(m[2], 16); if (m[2].length === 2) return [[a, v]]; if (a & 1) { if (v > 255) throw new Error(`${s} is not possible: a number of two bytes can't start there.`); return [[a, v]]; } return [[a, v >> 8], [a + 1, v & 255]];
   });
 }
 export function checkCheats(l) {
   if (!Array.isArray(l) || !l.length || l.length > 60) return ['there should be a list with 1 to 60 of them'];
-  const codes = c => Array.isArray(c) && c.length > 0 && c.length <= 40 && c.every(t => typeof t === 'string');
+  const codes = c => Array.isArray(c) && c.length > 0 && c.length <= 100 && c.every(t => typeof t === 'string');
   for (const c of l) { if (typeof c?.name !== 'string' || !c.name.trim() || c.name.length > 40) return ['each needs a name of at most 40 characters']; if (!codes(c.codes) || (c.off !== undefined && !codes(c.off))) return [`${c.name}: it needs a list of codes`]; try { openCodes(c.codes); openCodes(c.off || []); } catch (e) { return [`${c.name}: ${e.message}`]; } }
   return [];
 }

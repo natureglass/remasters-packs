@@ -30,7 +30,7 @@ See [the format](https://github.com/natureglass/remasters/blob/main/docs/starter
 
 ## Cheats
 
-`cheats/<game>.json` lists the cheats for one version of a game. Copy the file of another game, put in the `sha256` and label of the ROM (both are in its starter, or in `pack.json` of a remaster), and add codes in Action Replay style that start with FF. Try them first with **Add a code** in the player. See [the format](https://github.com/natureglass/remasters/blob/main/docs/pack-format.md#cheats).
+`cheats/<game>.json` lists the cheats for one version of a game. Copy the file of another game, put in the `sha256` and label of the ROM (both are in its starter, or in `pack.json` of a remaster), and add codes in Action Replay style. Try them first with **Add a code** in the player. See [the format](https://github.com/natureglass/remasters/blob/main/docs/pack-format.md#cheats).
 
 ## What is accepted
 
