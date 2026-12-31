@@ -28,7 +28,8 @@
      "votes": {
       "up": 0,
       "down": 0
-     }
+     },
+     "discussion": "https://github.com/natureglass/remasters-packs/discussions/1"
     }
    ]
   },
@@ -43,7 +44,7 @@
      "id": "xenon-2-xenon-2-definitive-hd-edition-natureglass",
      "name": "Xenon 2 - Definitive HD Edition",
      "author": "Natureglass",
-     "version": "1.1.0",
+     "version": "1.1.1",
      "licence": "CC BY 4.0",
      "style": "Faithful",
      "about": "Repainted art, a living background in every stage, the lost fifth level, a new bonus stage, Boss Rush and Survival.",
@@ -60,7 +61,8 @@
      "votes": {
       "up": 0,
       "down": 0
-     }
+     },
+     "discussion": "https://github.com/natureglass/remasters-packs/discussions/2"
     }
    ]
   }
@@ -77,8 +79,8 @@
      "sha256": "e24bf25101c0240aab31c3e45c26ae157d78ffbf4afc1009172ac4d6efa60040"
     }
    ],
-   "sheets": 138,
-   "rev": "138-pn0ol",
+   "sheets": 156,
+   "rev": "156-6739k",
    "path": "starters/xenon-2/starter.json",
    "stages": {
     "pads": [
