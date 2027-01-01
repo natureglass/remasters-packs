@@ -14,21 +14,22 @@ There are two ways to play it, and both need your own copy of the game:
 | **Picture** | 320 x 200 | Up to 1280 x 800 | 320 x 200 |
 | **Stages** | 4 | 6 | 6 |
 | **Extra modes** | None | Boss Rush and Survival | Boss Rush and Survival |
-| **Two players** | Take turns | Take turns | Take turns, or both at once |
+| **Two players** | Take turns | Take turns, or both at once | Take turns, or both at once |
 | **Backgrounds** | Black space | A different mood in every stage | Black space |
 | **Movement** | Every third frame | Smooth on every frame | Every third frame |
 | **Busy scenes** | Slow down | Slow down much less | Slow down much less |
 | **Start at any stage** | No | Yes | Yes |
-| **Go on later** | No | Start at any stage | Saved at every checkpoint |
-| **Best scores** | Lost when you switch off | Lost when you close it | Saved |
+| **Go on later** | No | Saved at every checkpoint | Saved at every checkpoint |
+| **Best scores** | Lost when you switch off | Saved | Saved |
 | **Runs on** | European consoles | Any modern browser | European, American and Japanese consoles |
 
-**On this page:** [New in 1.5.0](#new-in-version-150) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
+**On this page:** [New in 1.5.1](#new-in-version-151) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
 
 ---
 
-## New in version 1.5.0
+## New in version 1.5.1
 
+- **The menu of the extended ROM is on the site too,** in HD and in Classic, so you can try everything before you download it
 - **The [extended ROM](#the-extended-rom):** all stages and modes for real consoles and other emulators, with **two players together**, **Continue**, saved scores and less slowdown
 - **Lasers** keep their square shape in the new light effects
 - **Fixed:** buying Advice in the shop of the Time Rift froze the game
@@ -104,7 +105,7 @@ Both work on the site and in the extended ROM.
 
 ## Better to play
 
-This is for the site. What the extended ROM can do has [its own part](#the-extended-rom).
+This is what the site adds. The new menu, two players together and Continue are in [the next part](#the-extended-rom), and they work on the site as well.
 
 - **Smooth motion.** The game moves things every third frame. Here they glide in between.
 - **Smooth pixels.** Clean lines instead of blocks for everything that isn't repainted.
@@ -119,15 +120,15 @@ This is for the site. What the extended ROM can do has [its own part](#the-exten
 
 ## The extended ROM
 
-The new stages and modes also work without this site, on a real Mega Drive or in any other emulator. **Download extended ROM**, on the page of this remaster, makes the file from your own copy. That happens on your device, and nothing is uploaded.
+On the site you already play this version of the game, with the same menu, so you can test it there first. To take it with you, to a real Mega Drive or any other emulator: **Download extended ROM**, on the page of this remaster, makes the file from your own copy. That happens on your device, and nothing is uploaded.
 
 ![The menu of the extended ROM, two players together, Stage 5 and the Time Rift in the original graphics](img/readme/cartridge.webp)
 
-It has the original graphics. The redrawn art, the effects and the smooth motion need the site.
+The file has the original graphics. The redrawn art, the effects and the smooth motion need the site.
 
 ### Two players together
 
-Both ships fly at the same time, each with its own pad, colour, energy, ships, score and money.
+Both ships fly at the same time, each with its own controls, colour, energy, ships, score and money.
 
 - **Weapons:** the main gun, two side guns, a rear gun and side shots for each ship. Side shots fire half as often, and there is no Super Nashwan Power in this mode, because the console can't draw more than that.
 - **Lost a ship?** You come back on the spot, and nothing can hurt you for a few seconds.
@@ -140,18 +141,18 @@ It starts at stage 1. The original mode, where players take turns, is still ther
 
 ### Continue
 
-The game saves at every checkpoint and whenever you reach a new stage. Switch the console off, and go on later with your weapons, money, score and ships. This is for one player, without cheats.
+The game saves at every checkpoint and whenever you reach a new stage. Switch the console off, or close the browser, and go on later with your weapons, money, score and ships. This is for one player, without cheats.
 
 ### Everything else in it
 
 - **All six stages** in a row, and then on to the first one with your weapons and money
 - **A new menu:** start at any stage, or play Boss Rush or Survival
-- **Saved on the cartridge:** the ten best scores, the best Boss Rush time, the best Survival wave, the difficulty and the music setting
+- **Saved on the cartridge, or in your browser:** the ten best scores, the best Boss Rush time, the best Survival wave, the difficulty and the music setting
 - **Cheats under Options:** can't be hurt, free lives, free money and the Super Nashwan Power. Scores made with them are not kept.
 - **A new title:** Definitive Edition, below the logo
 - **For every console:** it also runs on American and Japanese ones (60 Hz), with the music at the right speed and the game about 10% slower
 
-Saving needs a flash cartridge or an emulator that supports SRAM. The file has 1 MB.
+Away from the site, saving needs a flash cartridge or an emulator that supports SRAM. The file has 1 MB.
 
 It is new and was tested in emulators only. Did you try it on a real Mega Drive? [Tell us how it went](https://github.com/natureglass/remasters-packs/issues).
 
@@ -161,12 +162,12 @@ Things in the original game that this edition repairs:
 
 | What was wrong | Site, in HD | Extended ROM |
 |---|---|---|
-| **It slows down** when a lot goes on. With all weapons, the original falls behind in 21 to 63% of its steps, depending on the stage. | Faster processor | Faster code: 0 to 3% in all six stages at 50 Hz, and up to 17% at 60 Hz. The rules stay exactly the same. |
+| **It slows down** when a lot goes on. With all weapons, the original falls behind in 21 to 63% of its steps, depending on the stage. | Faster code and a faster processor | Faster code: 0 to 3% in all six stages at 50 Hz, and up to 17% at 60 Hz. The rules stay exactly the same. |
 | **It ends after stage 4,** without the machine level of the Amiga version. | Fixed | Fixed |
 | **It refuses to start** on consoles from outside Europe. | Not needed | Fixed |
-| **Scores and settings are gone** when you switch off. | As before | Fixed |
-| **The shop says PLAYER 1** to player 2. | As before | Fixed |
-| **Medium comes up twice** when you choose the difficulty. | As before | Fixed |
+| **Scores and settings are gone** when you switch off. | Fixed | Fixed |
+| **The shop says PLAYER 1** to player 2. | Fixed | Fixed |
+| **Medium comes up twice** when you choose the difficulty. | Fixed | Fixed |
 | **Part of the screen stays empty** below the picture. | Fixed | As before |
 
 ## How to play
@@ -177,7 +178,7 @@ Things in the original game that this edition repairs:
 2. Open your own copy of the game. It stays on your device and is never uploaded.
 3. The remaster starts by itself.
 
-On a computer: arrow keys to move, Z, X and C for the buttons, Enter for Start, H to switch between Classic and HD. Gamepads work too. A phone shows a controller on the screen.
+On a computer: arrow keys to move, Z, X and C for the buttons, Enter for Start, H to switch between Classic and HD. Player 2 has I, J, K and L to move, V, B and N for the buttons and M for Start. Gamepads work too, one or two of them. A phone shows a controller on the screen.
 
 ### On a console or in another emulator
 
