@@ -145,7 +145,7 @@ export function checkPack(p, fileNames) {
     if (!Array.isArray(s.tiles) || !s.tiles.every(isHash)) say(`${w}: tiles are not valid`);
     if (!Array.isArray(s.map) || s.map.length !== s.w * s.h || s.map.some(v => !int(v, -2, (s.tiles?.length || 0) * 4 - 1))) say(`${w}: map is not valid`);
     if (!Array.isArray(s.colors) || s.colors.length !== 4) say(`${w}: needs 4 palettes`); else s.colors.forEach(c => colors(c, w));
-    if (s.scale !== undefined && !int(s.scale, 1, LIMITS.scale)) say(`${w}: scale is not valid`);
+    if (s.scale !== undefined && !int(s.scale, 1, LIMITS.scale)) say(`${w}: scale is not valid`); if (![undefined, true].includes(s.part)) say(`${w}: "part" can only be true`);
     file(s.image, w); when(s.when, w);
   });
   if (p.tiles) {

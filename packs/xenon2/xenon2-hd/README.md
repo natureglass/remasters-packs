@@ -23,12 +23,17 @@ There are two ways to play it, and both need your own copy of the game:
 | **Best scores** | Lost when you switch off | Saved | Saved |
 | **Runs on** | European consoles | Any modern browser | European, American and Japanese consoles |
 
-**On this page:** [New in 1.5.1](#new-in-version-151) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
+**On this page:** [New in 1.6.0](#new-in-version-160) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
 
 ---
 
-## New in version 1.5.1
+## New in version 1.6.0
 
+- **Redrawn backgrounds** in stages 1 to 5, in the layout of the Mega Drive
+- **Redrawn guardians:** the gecko, the giant with the worm heads, the dragons, the spider, and the tank and the gunship of stage 5
+- **Redrawn items, gliders and many enemies.** More than half of what you see is new art now.
+- **The shopkeeper** blinks, raises his eyebrows and talks with his own face
+- **The second ship** has its real colours in HD
 - **The menu of the extended ROM is on the site too,** in HD and in Classic, so you can try everything before you download it
 - **The [extended ROM](#the-extended-rom):** all stages and modes for real consoles and other emulators, with **two players together**, **Continue**, saved scores and less slowdown
 - **Lasers** keep their square shape in the new light effects
@@ -38,11 +43,13 @@ There are two ways to play it, and both need your own copy of the game:
 
 ## Redrawn art
 
-The art is repainted at four times the original size, and stays close to the original style. So far that is 399 pictures of 123 things: the ship, enemies, bosses, weapons and explosions, plus the whole shop and parts of the walls in stages 3 and 4.
+The art is repainted at four times the original size, and stays close to the original style. So far that is 617 pictures of 182 things: the ship, enemies, bosses, items, weapons and explosions, plus the backgrounds of five stages, the whole shop and parts of the walls in stages 3 and 4.
 
 ![The crab boss on the Mega Drive and in HD](img/readme/compare-crab.webp)
 
 ![The hive boss on the Mega Drive and in HD](img/readme/compare-hive.webp)
+
+![The gecko boss on the Mega Drive and in HD](img/readme/compare-gecko.webp)
 
 ![The shopkeeper on the Mega Drive and in HD](img/readme/compare-shop.webp)
 
@@ -213,7 +220,7 @@ This edition is made for the European cartridge, *GM T-70076 -50*. The game itse
 **Definitive HD Edition**
 
 - By [Natureglass](https://github.com/natureglass)
-- Repainted with the help of Nano Banana 3
+- Repainted with the help of Nano Banana
 - Made with the [Remasters Studio](https://github.com/natureglass/remasters)
 
 The new art is shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Xenon 2 and its characters belong to their owners. This is a free fan project and not an official product.
