@@ -51,13 +51,15 @@ The scenery also casts soft shadows on what lies behind it, and the crystals in 
 ## Particle effects
 
 - **Explosions** with fire, smoke, sparks and a shock wave
-- **Trails** of fire behind missiles, and of light behind your shots
+- **Every weapon of the ship:** streaks of light for the guns, beams for the lasers, fire behind the rockets, a real flame for the flamethrower and a glow around mines and the electroball
 - **Engine flames** that go along with the ship
 - **Light:** in stage 4, all of these light up the walls around them
 
 | | |
 |---|---|
 | ![An explosion](img/readme/effects-explosion.webp) | ![Burning shots light up a cave](img/readme/effects-fire.webp) |
+
+![The fully armed ship fires everything at once](img/readme/effects-weapons.webp)
 
 ## New stages
 
