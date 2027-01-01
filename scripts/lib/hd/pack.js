@@ -56,8 +56,8 @@ export const ADDON = 'RMADDON1', ADDON_FILE = /^addon\/[A-Za-z0-9._-]+\.addon$/;
 const starts = (b, t) => b.length > t.length && [...t].every((c, i) => b[i] === c.charCodeAt(0));
 // parts: [{ at, data, when? }], without 'when' for what is there all the time
 // stages: a way into what is new, for the Start at button
-export function writeAddon({ size, parts, stages }) {
-  const head = strToU8(JSON.stringify({ size, ...(stages ? { stages } : {}), parts: parts.map(p => ({ at: p.at, len: p.data.length, ...(p.when ? { when: p.when } : {}) })) })), body = new Uint8Array(4 + head.length + parts.reduce((n, p) => n + p.data.length, 0));
+export function writeAddon({ size, parts, stages, rom }) {
+  const head = strToU8(JSON.stringify({ size, ...(stages ? { stages } : {}), ...(rom ? { rom } : {}), parts: parts.map(p => ({ at: p.at, len: p.data.length, ...(p.when ? { when: p.when } : {}), ...(p.rom ? { rom: true } : {}) })) })), body = new Uint8Array(4 + head.length + parts.reduce((n, p) => n + p.data.length, 0));
   new DataView(body.buffer).setUint32(0, head.length); body.set(head, 4); let o = 4 + head.length; for (const p of parts) { body.set(p.data, o); o += p.data.length; }
   const z = zlibSync(body, { level: 9 }), out = new Uint8Array(ADDON.length + z.length); out.set(strToU8(ADDON)); out.set(z, ADDON.length); return out;
 }
@@ -66,10 +66,17 @@ export const hdOnly = addon => !!addon?.parts.some(p => p.when?.includes('hd'));
 export function readAddon(bytes) {
   const bad = m => { throw new Error('This add-on can\'t be used: ' + m); }; if (!starts(bytes, ADDON)) bad('it is not an add-on file.'); if (bytes.length > LIMITS.addon) bad('it is too large.');
   let b, j, at; try { b = unzlibSync(bytes.subarray(ADDON.length), { out: new Uint8Array(LIMITS.addon * 2 + 1) }); const n = new DataView(b.buffer, b.byteOffset).getUint32(0); j = JSON.parse(strFromU8(b.subarray(4, 4 + n))); at = 4 + n; } catch { bad('it is damaged.'); }
-  if (!int(j.size, 1 << 16, 1 << 22) || j.size & 0xffff || !Array.isArray(j.parts) || !j.parts.length || j.parts.length > 500) bad('its list is not valid.'); if (j.stages !== undefined && checkStages(j.stages).length) bad('its stages are not valid.');
+  if (!int(j.size, 1 << 16, 1 << 22) || j.size & 0xffff || !Array.isArray(j.parts) || !j.parts.length || j.parts.length > 500) bad('its list is not valid.'); if (j.stages !== undefined && checkStages(j.stages).length) bad('its stages are not valid.'); if (j.rom !== undefined && (!/^[A-Z0-9 .,:'&-]{1,48}$/.test(j.rom?.name || '') || !/^[\w ().,'&-]{1,80}$/.test(j.rom.file || ''))) bad('the name of its cartridge is not valid.');
   const rule = w => w === 'hd' || (/^[0-9a-f]{4}$/i.test(w?.ram || '') && [1, 2].includes(w.size ?? 1) && ['==', '!=', '>', '<', '>=', '<='].includes(w.op ?? '==') && Number.isInteger(w.value)); let live = 0;
-  const parts = j.parts.map(p => { if (!int(p.at, 0, j.size) || !int(p.len, 1, j.size - p.at) || at + p.len > b.length || (p.when !== undefined && (!Array.isArray(p.when) || !p.when.length || p.when.length > 8 || !p.when.every(rule)))) bad('one of its parts is not valid.'); if (p.when) live += p.len; const data = b.slice(at, at += p.len); return { at: p.at, data, ...(p.when ? { when: p.when } : {}) }; });
-  if (live > 4096) bad('it changes too much of the game itself.'); return { size: j.size, parts, ...(j.stages ? { stages: j.stages } : {}) };
+  const parts = j.parts.map(p => { if (!int(p.at, 0, j.size) || !int(p.len, 1, j.size - p.at) || at + p.len > b.length || (p.when !== undefined && (!Array.isArray(p.when) || !p.when.length || p.when.length > 8 || !p.when.every(rule)))) bad('one of its parts is not valid.'); if (p.when) live += p.len; const data = b.slice(at, at += p.len); return { at: p.at, data, ...(p.when ? { when: p.when } : {}), ...(p.rom ? { rom: true } : {}) }; }), only = parts.filter(p => p.rom);
+  if (live > 4096) bad('it changes too much of the game itself.'); return { size: j.size, parts: parts.filter(p => !p.rom), ...(j.stages ? { stages: j.stages } : {}), ...(j.rom ? { rom: { name: j.rom.name, file: j.rom.file, parts: only } } : {}) };
+}
+// A cartridge of its own, with the add-on in it for good, for other emulators and real consoles. Nothing helps it there: the
+// parts with a rule are in it all the time, so their code looks at the rule itself. Returns null when an add-on isn't made for that.
+export function buildRom(rom, bytes) {
+  const a = readAddon(bytes); if (!a.rom) return null; const out = new Uint8Array(Math.max(a.size, rom.length)).fill(0xff), v = new DataView(out.buffer); out.set(rom);
+  for (const p of [...a.parts, ...a.rom.parts]) out.set(p.data, p.at); for (const at of [0x120, 0x150]) out.set(strToU8(a.rom.name.padEnd(48)), at); v.setUint32(0x1a4, out.length - 1);
+  let sum = 0; for (let i = 0x200; i < out.length; i += 2) sum = sum + v.getUint16(i) & 0xffff; v.setUint16(0x18e, sum); return { name: a.rom.file, data: out };
 }
 // A cartridge with an add-on travels as one piece: the cartridge, the add-on, its length and a mark.
 const TAIL = 'RMJOINED';
@@ -95,7 +102,7 @@ export function checkPack(p, fileNames) {
   else p.roms.forEach((r, i) => { if (typeof r.label !== 'string' || !/^[0-9a-f]{64}$/.test(r.sha256 || '')) say(`roms[${i}] needs a label and a sha256`); });
   if (p.cpu !== undefined && !speedOk(p.cpu)) say('"cpu" must be a number from 1.1 to 2, in steps of 0.1. Leave it out for the speed of the console');
   if (p.area !== undefined && (!Array.isArray(p.area) || !p.area.length || p.area.length > 8 || p.area.some(a => { const [W, H] = a?.of || [], [x, y, w, h] = a?.show || []; return !int(W, 256, 320) || !int(H, 192, 240) || !int(x, 0, W) || !int(y, 0, H) || !int(w, 64, W - x) || !int(h, 64, H - y) || (a.always !== undefined && typeof a.always !== 'boolean'); }))) say('"area" needs 1 to 8 parts of the screen, each with "of" (its size) and "show" (x, y, width and height)');
-  if (p.addon !== undefined && (typeof p.addon?.name !== 'string' || !p.addon.name.trim() || p.addon.name.length > 60 || typeof p.addon.file !== 'string' || !ADDON_FILE.test(p.addon.file))) say('"addon" needs a name and a file, such as addon/level-5.addon'); else if (p.addon && fileNames && !has.has(p.addon.file)) say(`addon: ${p.addon.file} is missing`);
+  if (p.addon !== undefined && (typeof p.addon?.name !== 'string' || !p.addon.name.trim() || p.addon.name.length > 60 || typeof p.addon.file !== 'string' || !ADDON_FILE.test(p.addon.file) || ![undefined, true].includes(p.addon.rom))) say('"addon" needs a name and a file, such as addon/level-5.addon'); else if (p.addon && fileNames && !has.has(p.addon.file)) say(`addon: ${p.addon.file} is missing`);
   if (p.stages !== undefined) checkStages(p.stages).forEach(m => say('"stages": ' + m));
   if (p.cheats !== undefined) checkCheats(p.cheats).forEach(m => say('"cheats": ' + m));
   const file = (f, where) => {
@@ -129,7 +136,7 @@ export function checkPack(p, fileNames) {
   if (p.effects !== undefined && (!Array.isArray(p.effects) || p.effects.length > 300)) say('"effects" is not valid'); else (p.effects || []).forEach((f, i) => {
     const w = `effect ${i + 1}`, num = (v, a, b) => v === undefined || (typeof v === 'number' && v >= a && v <= b);
     const of = [].concat(f?.object ?? []); if (!of.length || of.length > 200) say(`${w}: needs an object`); of.forEach(t => { if (typeof t !== 'string' || !/^\S+(?: \d+(?:-\d+)?)?$/.test(t) || !ids.has(t.split(' ')[0])) say(`${w}: there is no object "${t}"`); }); if (!['explosion', 'trail', 'flame', 'glow'].includes(f?.effect)) say(`${w}: "${f?.effect}" is not an effect`); else if (f.on !== undefined && !(f.effect === 'explosion' ? ['appear', 'gone'] : ['always']).includes(f.on)) say(`${w}: "on" is not valid`);
-    if (!num(f?.size, 0.1, 6) || !num(f?.time, 2, 240) || !num(f?.strength, 0, 2) || !num(f?.angle, 0, 360) || !num(f?.rough, 0, 1) || !num(f?.bend, 0, 1) || !num(f?.long, 1, 256) || !num(f?.wide, 1, 128) || !num(f?.x, -128, 128) || !num(f?.y, -128, 128)) say(`${w}: size, time, strength, angle, rough, bend, long, wide, x or y is not valid`); if (f?.colors !== undefined && (!Array.isArray(f.colors) || f.colors.length !== 3 || f.colors.some(c => !/^[0-9a-f]{6}$/.test(c)))) say(`${w}: colors must be 3 entries`);
+    if (!num(f?.size, 0.1, 6) || !num(f?.time, 2, 240) || !num(f?.strength, 0, 2) || !num(f?.angle, 0, 360) || !num(f?.rough, 0, 1) || !num(f?.square, 0, 1) || !num(f?.bend, 0, 1) || !num(f?.long, 1, 256) || !num(f?.wide, 1, 128) || !num(f?.x, -128, 128) || !num(f?.y, -128, 128)) say(`${w}: size, time, strength, angle, rough, square, bend, long, wide, x or y is not valid`); if (f?.colors !== undefined && (!Array.isArray(f.colors) || f.colors.length !== 3 || f.colors.some(c => !/^[0-9a-f]{6}$/.test(c)))) say(`${w}: colors must be 3 entries`);
   });
   if (p.atmosphere !== undefined) checkAtmosphere(p.atmosphere, when).forEach(m => say('"atmosphere": ' + m));
   (p.scenes || []).forEach((s, i) => {

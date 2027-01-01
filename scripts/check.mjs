@@ -62,7 +62,7 @@ export function checkDir(dir) {
     const b = fs.readFileSync(path.join(dir, f)); bytes += b.length;
     if (f === 'pack.json' || f === 'about.json') continue;
     if (/^(img\/.+|preview)\.(png|webp)$/.test(f)) { const s = imageSize(b); if (!s) e.push(`${f} is not a real PNG or WebP picture`); else if (Math.max(...s) > LIMITS.image) e.push(`${f} is larger than ${LIMITS.image} pixels`); else size[f] = s; }
-    else if (f === json.addon?.file) { try { readAddon(new Uint8Array(b)); } catch (x) { e.push(`${f}: ${x.message}`); } }
+    else if (f === json.addon?.file) { try { if (!!readAddon(new Uint8Array(b)).rom !== !!json.addon.rom) e.push(json.addon.rom ? `${f} can't become a ROM of its own, so "rom" has to go from "addon"` : `${f} can become a ROM of its own: add "rom": true to "addon"`); } catch (x) { e.push(`${f}: ${x.message}`); } }
     else if (/^music\/.+\.(ogg|mp3|m4a|wav)$/.test(f)) { if (!isAudio(b)) e.push(`${f} is not a real sound file`); }
     else if (!/^(README\.md|LICENSE(\.txt|\.md)?)$/i.test(f)) e.push(`${f} is not allowed. Packs hold pictures, music, text and the add-on they name: no ROMs, scripts or programs`);
     if (b.length > 0x200 && b.toString('latin1', 0x100, 0x104) === 'SEGA') e.push(`${f} looks like a ROM`);

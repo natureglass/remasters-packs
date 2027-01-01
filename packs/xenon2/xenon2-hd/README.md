@@ -2,20 +2,36 @@
 
 # Xenon 2 - Definitive HD Edition
 
-A fan-made HD remaster of **Xenon 2: Megablast** for the Mega Drive. The original game runs underneath, with its own rules, and this edition gives it new art, living backgrounds, particle effects, two extra stages and two extra game modes.
+A fan-made HD remaster of **Xenon 2: Megablast** for the Mega Drive. The original game runs underneath, with its own rules. This edition gives it new art, living backgrounds, particle effects, two extra stages, two extra game modes and a mode for two players at the same time.
 
-It runs in the browser, on computers and phones: **[play it at remasters.amidar.dev](https://remasters.amidar.dev)**. You need your own copy of the game.
+There are two ways to play it, and both need your own copy of the game:
 
-| | Mega Drive original | Definitive HD Edition |
-|---|---|---|
-| **Picture** | 320 x 200 | Up to 1280 x 800 |
-| **Stages** | 4 | 6 |
-| **Game modes** | 1 | 3: the normal game, Boss Rush and Survival |
-| **Backgrounds** | Black space | Nebulas, fog, light beams and storms, with a different mood in every stage |
-| **Movement** | Every third frame | Smooth on every frame |
-| **Busy scenes** | Slow down | Slow down much less |
+- **In HD, in the browser,** on computers and phones: **[play it at remasters.amidar.dev](https://remasters.amidar.dev)**
+- **On a real console or in another emulator,** with the original graphics: the [extended ROM](#the-extended-rom)
 
-**On this page:** [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [How to play](#how-to-play) | [Credits](#credits)
+| | Mega Drive original | In HD on the site | Extended ROM |
+|---|---|---|---|
+| **Picture** | 320 x 200 | Up to 1280 x 800 | 320 x 200 |
+| **Stages** | 4 | 6 | 6 |
+| **Extra modes** | None | Boss Rush and Survival | Boss Rush and Survival |
+| **Two players** | Take turns | Take turns | Take turns, or both at once |
+| **Backgrounds** | Black space | A different mood in every stage | Black space |
+| **Movement** | Every third frame | Smooth on every frame | Every third frame |
+| **Busy scenes** | Slow down | Slow down much less | Slow down much less |
+| **Start at any stage** | No | Yes | Yes |
+| **Go on later** | No | Start at any stage | Saved at every checkpoint |
+| **Best scores** | Lost when you switch off | Lost when you close it | Saved |
+| **Runs on** | European consoles | Any modern browser | European, American and Japanese consoles |
+
+**On this page:** [New in 1.5.0](#new-in-version-150) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
+
+---
+
+## New in version 1.5.0
+
+- **The [extended ROM](#the-extended-rom):** all stages and modes for real consoles and other emulators, with **two players together**, **Continue**, saved scores and less slowdown
+- **Lasers** keep their square shape in the new light effects
+- **Fixed:** buying Advice in the shop of the Time Rift froze the game
 
 ---
 
@@ -29,7 +45,7 @@ The art is repainted at four times the original size, and stays close to the ori
 
 ![The shopkeeper on the Mega Drive and in HD](img/readme/compare-shop.webp)
 
-What isn't repainted yet is drawn with smooth, clean lines instead of blocks, so everything fits together.
+What isn't repainted yet is drawn with smooth, clean lines instead of blocks, so everything fits together. The empty bar below the picture is cut away.
 
 ![Stage 2, half as on the Mega Drive and half in HD](img/readme/compare-stage.webp)
 
@@ -46,12 +62,12 @@ Each stage has its own atmosphere. It moves along with the ship, and it stays be
 | ![Stage 5](img/readme/stage-5.webp) | ![Time Rift](img/readme/stage-6.webp) |
 | **Stage 5:** lightning, steam and sparks | **Time Rift:** asteroids around a crack in time |
 
-The scenery also casts soft shadows on what lies behind it, and the crystals in stage 4 sparkle.
+The title has its own night sky with a planet. The scenery casts soft shadows on what lies behind it, and the crystals in stage 4 sparkle.
 
 ## Particle effects
 
 - **Explosions** with fire, smoke, sparks and a shock wave
-- **Every weapon of the ship:** streaks of light for the guns, beams for the lasers, fire behind the rockets, a real flame for the flamethrower and a glow around mines and the electroball
+- **Every weapon of the ship:** streaks of light for the guns, square beams for the lasers, fire behind the rockets, a real flame for the flamethrower and a glow around mines and the electroball
 - **Engine flames** that go along with the ship
 - **Light:** in stage 4, all of these light up the walls around them
 
@@ -63,7 +79,7 @@ The scenery also casts soft shadows on what lies behind it, and the crystals in 
 
 ## New stages
 
-They continue where the Mega Drive version ended. Finish stage 4 and you fly on into stage 5, then the Time Rift, and then back to stage 1 with all your weapons and money.
+Both are part of the site and of the extended ROM. They continue where the Mega Drive version ended. Finish stage 4 and you fly on into stage 5, then the Time Rift, and then back to stage 1 with all your weapons and money.
 
 ### Stage 5: the lost level
 
@@ -71,11 +87,13 @@ The machine level of the Amiga version, which never made it to the Mega Drive. I
 
 ### Bonus stage: Time Rift
 
-A completely new stage. Time is torn open, and creatures from all the other stages come through, on a new map. At the end waits a new boss, the **Keeper**.
+A completely new stage. Time is torn open, and creatures from all the other stages come through, on a new map. Halfway a guardian blocks the road, and at the end waits a new boss, the **Keeper**. The shop has new advice for it, too.
 
 ![The Keeper](img/readme/keeper.webp)
 
 ## New game modes
+
+Both work on the site and in the extended ROM.
 
 | Boss Rush | Survival |
 |---|---|
@@ -86,16 +104,74 @@ A completely new stage. Time is torn open, and creatures from all the other stag
 
 ## Better to play
 
+This is for the site. What the extended ROM can do has [its own part](#the-extended-rom).
+
 - **Smooth motion.** The game moves things every third frame. Here they glide in between.
+- **Smooth pixels.** Clean lines instead of blocks for everything that isn't repainted.
 - **Less slowdown.** In HD the processor runs 1.4 times as fast, for busy scenes.
 - **Start anywhere.** The Start at button goes straight to any stage or mode.
 - **Cheats, if you like:** no damage, unlimited lives, unlimited money, or the Super Nashwan Power for as long as you want.
 - **Compare.** On a computer, drag a line across the running game to see the original next to the remaster.
 - **Your choice.** Smooth pixels, smooth motion, atmosphere and less slowdown each have a switch. Classic shows the original picture at any time, and has the new stages and modes too.
+- **Slower devices.** When a computer or phone can't keep up, the detail goes down by itself first, and the effects stay on as long as possible.
 
 ![The ship with the Super Nashwan Power](img/readme/super-nashwan.webp)
 
+## The extended ROM
+
+The new stages and modes also work without this site, on a real Mega Drive or in any other emulator. **Download extended ROM**, on the page of this remaster, makes the file from your own copy. That happens on your device, and nothing is uploaded.
+
+![The menu of the extended ROM, two players together, Stage 5 and the Time Rift in the original graphics](img/readme/cartridge.webp)
+
+It has the original graphics. The redrawn art, the effects and the smooth motion need the site.
+
+### Two players together
+
+Both ships fly at the same time, each with its own pad, colour, energy, ships, score and money.
+
+- **Weapons:** the main gun, two side guns, a rear gun and side shots for each ship. Side shots fire half as often, and there is no Super Nashwan Power in this mode, because the console can't draw more than that.
+- **Lost a ship?** You come back on the spot, and nothing can hurt you for a few seconds.
+- **No ships left?** The other player flies on, and you are back in the next stage with one ship.
+- **The shop** opens for player 1 first, then for player 2.
+- **Flying back** works when both ships are at the bottom of the screen.
+- **Stuck behind a wall?** After a few seconds your ship may pass through, so nobody has to wait.
+
+It starts at stage 1. The original mode, where players take turns, is still there.
+
+### Continue
+
+The game saves at every checkpoint and whenever you reach a new stage. Switch the console off, and go on later with your weapons, money, score and ships. This is for one player, without cheats.
+
+### Everything else in it
+
+- **All six stages** in a row, and then on to the first one with your weapons and money
+- **A new menu:** start at any stage, or play Boss Rush or Survival
+- **Saved on the cartridge:** the ten best scores, the best Boss Rush time, the best Survival wave, the difficulty and the music setting
+- **Cheats under Options:** can't be hurt, free lives, free money and the Super Nashwan Power. Scores made with them are not kept.
+- **A new title:** Definitive Edition, below the logo
+- **For every console:** it also runs on American and Japanese ones (60 Hz), with the music at the right speed and the game about 10% slower
+
+Saving needs a flash cartridge or an emulator that supports SRAM. The file has 1 MB.
+
+It is new and was tested in emulators only. Did you try it on a real Mega Drive? [Tell us how it went](https://github.com/natureglass/remasters-packs/issues).
+
+## Fixes
+
+Things in the original game that this edition repairs:
+
+| What was wrong | Site, in HD | Extended ROM |
+|---|---|---|
+| **It slows down** when a lot goes on. With all weapons, the original falls behind in 21 to 63% of its steps, depending on the stage. | Faster processor | Faster code: 0 to 3% in all six stages at 50 Hz, and up to 17% at 60 Hz. The rules stay exactly the same. |
+| **It ends after stage 4,** without the machine level of the Amiga version. | Fixed | Fixed |
+| **It refuses to start** on consoles from outside Europe. | Not needed | Fixed |
+| **Scores and settings are gone** when you switch off. | As before | Fixed |
+| **The shop says PLAYER 1** to player 2. | As before | Fixed |
+| **Medium comes up twice** when you choose the difficulty. | As before | Fixed |
+| **Part of the screen stays empty** below the picture. | Fixed | As before |
+
 ## How to play
+
+### In HD
 
 1. Go to **[remasters.amidar.dev](https://remasters.amidar.dev)**.
 2. Open your own copy of the game. It stays on your device and is never uploaded.
@@ -103,7 +179,15 @@ A completely new stage. Time is torn open, and creatures from all the other stag
 
 On a computer: arrow keys to move, Z, X and C for the buttons, Enter for Start, H to switch between Classic and HD. Gamepads work too. A phone shows a controller on the screen.
 
-**The right version:** this edition is made for the European cartridge, *GM T-70076 -50*. The game itself is not in this folder.
+### On a console or in another emulator
+
+1. Open the page of this remaster on the site, and press **Download extended ROM**.
+2. Choose your own copy of the game.
+3. Put the new file on your flash cartridge, or open it in your emulator. For two players together, connect two pads.
+
+### The right version
+
+This edition is made for the European cartridge, *GM T-70076 -50*. The game itself is not in this folder.
 
 <details>
 <summary>Fingerprint of that version (SHA-256)</summary>
