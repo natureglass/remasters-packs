@@ -45,13 +45,14 @@
      "id": "xenon-2-xenon-2-definitive-hd-edition-natureglass",
      "name": "Xenon 2 - Definitive HD Edition",
      "author": "Natureglass",
-     "version": "1.1.4",
+     "version": "1.5.0",
      "licence": "CC BY 4.0",
      "style": "Faithful",
      "about": "Repainted art, a living background in every stage, the lost fifth level, a new bonus stage, Boss Rush and Survival.",
      "preview": "preview.webp?5b701d5c",
      "coverage": 29,
      "addon": "Level 5, Time Rift, Boss Rush, Survival",
+     "cartridge": true,
      "recommended": false,
      "roms": [
       {
