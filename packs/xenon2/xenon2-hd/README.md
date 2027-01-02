@@ -33,6 +33,9 @@ There are two ways to play it, and both need your own copy of the game:
 - **Waves of time:** everything slows down, then breaks loose, and a ring runs through the whole picture. Behind it, the background is in another age
 - **Echoes:** ships and enemies leave ghosts of where they were a moment ago
 - **New art:** asteroids with craters, and a crack full of energy
+- **The Keeper, repainted** (1.9.1): the last guardian in full HD, with an eye that really opens
+
+![The Keeper opens its eye](img/readme/keeper.webp)
 
 ![A wave of time runs through the Time Rift](img/readme/stage-6.webp)
 
