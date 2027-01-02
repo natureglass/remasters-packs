@@ -23,11 +23,33 @@ There are two ways to play it, and both need your own copy of the game:
 | **Best scores** | Lost when you switch off | Saved | Saved |
 | **Runs on** | European consoles | Any modern browser | European, American and Japanese consoles |
 
-**On this page:** [New in 1.6.0](#new-in-version-160) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
+**On this page:** [New in 1.9.0](#new-in-version-190-a-new-time-rift) | [Redrawn art](#redrawn-art) | [Living stages](#living-stages) | [Effects](#particle-effects) | [New stages](#new-stages) | [New modes](#new-game-modes) | [Better to play](#better-to-play) | [Extended ROM](#the-extended-rom) | [Fixes](#fixes) | [How to play](#how-to-play) | [Credits](#credits)
 
 ---
 
-## New in version 1.6.0
+## New in version 1.9.0: a new Time Rift
+
+- **A wormhole** in the middle of the bonus stage shows the sky of another time, and bends the stars and asteroids around it
+- **Waves of time:** everything slows down, then breaks loose, and a ring runs through the whole picture. Behind it, the background is in another age
+- **Echoes:** ships and enemies leave ghosts of where they were a moment ago
+- **New art:** asteroids with craters, and a crack full of energy
+
+![A wave of time runs through the Time Rift](img/readme/stage-6.webp)
+
+### Version 1.8.0
+
+- **The stages are alive.** Corals, webs and leaves sway, a sun rises in stage 1, light runs through the webs of stage 2, lava glows under stage 4, and lightning shows the machines of stage 5
+- **The mood changes when a guardian arrives:** other colours, and everything moves faster
+- **Fixed:** small dark squares in the redrawn backgrounds, where a star stood in front of them
+
+### Version 1.7.0
+
+- **Fire is real fire now.** The side cannon, the satellites and the rockets burn with moving flames instead of painted ones, and so do the fire walls of stage 4, the giant with the worm heads, the crabs, and the rockets, bombs and engines of stage 5
+- **Enemy shots leave trails** in many more places, guardians included
+
+![Painted fire on the Mega Drive, moving flames in HD](img/readme/compare-fire.webp)
+
+### Version 1.6.0
 
 - **Redrawn backgrounds** in stages 1 to 5, in the layout of the Mega Drive
 - **Redrawn guardians:** the gecko, the giant with the worm heads, the dragons, the spider, and the tank and the gunship of stage 5
@@ -64,13 +86,13 @@ Each stage has its own atmosphere. It moves along with the ship, and it stays be
 | | |
 |---|---|
 | ![Stage 1](img/readme/stage-1.webp) | ![Stage 2](img/readme/stage-2.webp) |
-| **Stage 1:** nebula, stars and a passing planet | **Stage 2:** drifting fog and glowing spores |
+| **Stage 1:** a sunrise behind a planet, meteors and glowing flowers | **Stage 2:** pulses of light through a living web, and bubbles |
 | ![Stage 3](img/readme/stage-3.webp) | ![Stage 4](img/readme/stage-4.webp) |
-| **Stage 3:** light beams and fireflies | **Stage 4:** a dark cave, lit by shots and explosions |
-| ![Stage 5](img/readme/stage-5.webp) | ![Time Rift](img/readme/stage-6.webp) |
-| **Stage 5:** lightning, steam and sparks | **Time Rift:** asteroids around a crack in time |
+| **Stage 3:** light beams and fireflies | **Stage 4:** a dark cave over glowing lava, lit by shots and explosions |
+| ![Stage 5](img/readme/stage-5.webp) | ![Time Rift in another age](img/readme/rift-past.webp) |
+| **Stage 5:** lightning, small lamps, steam and sparks | **Time Rift:** a wormhole, waves of time and echoes |
 
-The title has its own night sky with a planet. The scenery casts soft shadows on what lies behind it, and the crystals in stage 4 sparkle.
+When a guardian arrives, the colours and the pace of the stage change. The title has its own night sky with a sunrise. The scenery casts soft shadows on what lies behind it, and the crystals in stage 4 sparkle.
 
 ## Particle effects
 

@@ -126,7 +126,7 @@ export function checkPack(p, fileNames) {
       if (!Array.isArray(f.pieces) || !f.pieces.length || f.pieces.length > 80 || f.pieces.some(q => !Array.isArray(q) || !isHash(q[0]) || !int(q[1], 1, 4) || !int(q[2], 1, 4) || !int(q[3], -512, 512) || !int(q[4], -512, 512) || !int(q[5], 0, 3))) say(`${wf}: pieces are not valid`);
       if (!Array.isArray(f.size) || !int(f.size[0], 1, 512) || !int(f.size[1], 1, 512)) say(`${wf}: size is not valid`);
       if (!Array.isArray(f.at) || f.at.length !== 2 || f.at.some(v => typeof v !== 'number' || Math.abs(v) > 512)) say(`${wf}: at is not valid`);
-      colors(f.colors, wf);
+      colors(f.colors, wf); if (f.center !== undefined && !(Array.isArray(f.center) && f.center.length === 2 && f.center.every(v => Number.isFinite(v) && Math.abs(v) <= 512))) say(`${wf}: center is not valid`);
       if (alive.has(o.id) && (f.hd === undefined || f.hd.length === 0)) return; // only there for its effect
       if (!Array.isArray(f.hd) || !f.hd.length || f.hd.length > 64) return say(`${wf}: needs 1 to 64 pictures`);
       f.hd.forEach(h => { if (!Array.isArray(h) || !int(h[1], 0, LIMITS.image) || !int(h[2], 0, LIMITS.image) || !int(h[3], 1, 2044) || !int(h[4], 1, 2044)) say(`${wf}: picture area is not valid`); else file(h[0], wf); });
@@ -136,7 +136,7 @@ export function checkPack(p, fileNames) {
   if (p.effects !== undefined && (!Array.isArray(p.effects) || p.effects.length > 300)) say('"effects" is not valid'); else (p.effects || []).forEach((f, i) => {
     const w = `effect ${i + 1}`, num = (v, a, b) => v === undefined || (typeof v === 'number' && v >= a && v <= b);
     const of = [].concat(f?.object ?? []); if (!of.length || of.length > 200) say(`${w}: needs an object`); of.forEach(t => { if (typeof t !== 'string' || !/^\S+(?: \d+(?:-\d+)?)?$/.test(t) || !ids.has(t.split(' ')[0])) say(`${w}: there is no object "${t}"`); }); if (!['explosion', 'trail', 'flame', 'glow'].includes(f?.effect)) say(`${w}: "${f?.effect}" is not an effect`); else if (f.on !== undefined && !(f.effect === 'explosion' ? ['appear', 'gone'] : ['always']).includes(f.on)) say(`${w}: "on" is not valid`);
-    if (!num(f?.size, 0.1, 6) || !num(f?.time, 2, 240) || !num(f?.strength, 0, 2) || !num(f?.angle, 0, 360) || !num(f?.rough, 0, 1) || !num(f?.square, 0, 1) || !num(f?.bend, 0, 1) || !num(f?.long, 1, 256) || !num(f?.wide, 1, 128) || !num(f?.x, -128, 128) || !num(f?.y, -128, 128)) say(`${w}: size, time, strength, angle, rough, square, bend, long, wide, x or y is not valid`); if (f?.colors !== undefined && (!Array.isArray(f.colors) || f.colors.length !== 3 || f.colors.some(c => !/^[0-9a-f]{6}$/.test(c)))) say(`${w}: colors must be 3 entries`);
+    if (!num(f?.size, 0.1, 6) || !num(f?.time, 2, 240) || !num(f?.strength, 0, 2) || !num(f?.angle, 0, 360) || !num(f?.rough, 0, 1) || !num(f?.square, 0, 1) || !num(f?.bend, 0, 1) || !num(f?.long, 1, 256) || !num(f?.wide, 1, 128) || !num(f?.x, -128, 128) || !num(f?.y, -128, 128)) say(`${w}: size, time, strength, angle, rough, square, bend, long, wide, x or y is not valid`); if (![undefined, true].includes(f?.fill)) say(`${w}: "fill" can only be true`); if (f?.colors !== undefined && (!Array.isArray(f.colors) || f.colors.length !== 3 || f.colors.some(c => !/^[0-9a-f]{6}$/.test(c)))) say(`${w}: colors must be 3 entries`);
   });
   if (p.atmosphere !== undefined) checkAtmosphere(p.atmosphere, when).forEach(m => say('"atmosphere": ' + m));
   (p.scenes || []).forEach((s, i) => {
@@ -159,9 +159,13 @@ export function checkPack(p, fileNames) {
 
 // Atmosphere: what surrounds the game in a stage. The first one whose 'when' fits is taken. Each part is optional, and so is
 // every setting in it: [least, most]. See atmosphere.js.
+const GLOW = { strength: [0, 3], near: [0.02, 1.5], beat: [0, 1], speed: [0, 6], of: 2, color: 1, on: ['scenery', 'background', 'both'] };
 const AIR = {
   sky: { strength: [0, 2], stars: [0, 1.3], speed: [0, 10], colors: 3 }, planet: { size: [4, 200], x: [-200, 520], y: [-200, 440], speed: [0, 20], colors: 2 }, fog: { strength: [0, 1.5], front: [0, 1], speed: [0, 10], rise: [0, 1], color: 1 },
-  beams: { strength: [0, 2], from: [-200, 520], speed: [0, 10], color: 1 }, specks: { strength: [0, 2], size: [0.2, 4], speed: [0, 10], color: 1, kind: ['spores', 'fireflies', 'embers', 'dust', 'bubbles'] }, storm: { strength: [0, 2], every: [1, 60], color: 1 },
+  beams: { strength: [0, 2], from: [-200, 520], speed: [0, 10], color: 1 }, specks: { strength: [0, 2], size: [0.2, 4], speed: [0, 10], color: 1, kind: ['spores', 'fireflies', 'embers', 'dust', 'bubbles'] }, storm: { strength: [0, 2], every: [1, 60], lit: [0, 3], color: 1 },
+  sway: { strength: [0, 3], speed: [0, 5] }, pulse: { strength: [0, 2], every: [60, 500], speed: [0, 6], color: 1 }, lava: { strength: [0, 2], speed: [0, 10], colors: 2 }, lamps: { strength: [0, 2], amount: [0, 2], speed: [0, 6], colors: 3 }, steam: { strength: [0, 1.5], every: [0.3, 30], color: 1 },
+  sun: { strength: [0, 2], x: [-100, 420], y: [-100, 340], color: 1 }, meteors: { strength: [0, 2], every: [0.3, 60], color: 1 }, glow: GLOW, glow2: GLOW,
+  wormhole: { strength: [0, 1.5], x: [0, 320], y: [0, 240], size: [8, 90], speed: [0, 6], colors: 3 }, waves: { strength: [0, 1.5], every: [5, 60], front: [0, 1.5], colors: 2 }, echo: { strength: [0, 1.5], length: [2, 15], color: 1 },
   light: { dark: [0, 0.95], strength: [0, 3] }, glitter: { strength: [0, 1] }, shadow: { strength: [0, 1] },
 };
 function checkAtmosphere(l, when) {
@@ -170,7 +174,7 @@ function checkAtmosphere(l, when) {
     const w = m?.name || `number ${i + 1}`; if (!m || typeof m !== 'object') return e.push(`${w} is not valid`); if (m.name !== undefined && (typeof m.name !== 'string' || m.name.length > 40)) e.push(`${w}: its name is not valid`); when(m.when, `atmosphere ${w}`);
     if (m.free !== undefined && (!Array.isArray(m.free) || m.free.length !== 2 || !m.free.every(v => int(v, 0, 120)))) e.push(`${w}: "free" needs two numbers of lines, for the top and the bottom`);
     for (const k in m) { if (['name', 'when', 'free'].includes(k)) continue; const A = AIR[k]; if (!A || !m[k] || typeof m[k] !== 'object') { e.push(`${w}: "${k}" is not a part of an atmosphere`); continue; }
-      for (const s in m[k]) { const r = A[s], v = m[k][s], ok = s === 'colors' ? r && Array.isArray(v) && v.length === r && v.every(hex) : s === 'color' ? r && hex(v) : s === 'kind' ? r?.includes(v) : r && typeof v === 'number' && v >= r[0] && v <= r[1]; if (!ok) e.push(`${w}: "${s}" of the ${k} is not valid`); } }
+      for (const s in m[k]) { const r = A[s], v = m[k][s], ok = s === 'colors' ? r && Array.isArray(v) && v.length === r && v.every(hex) : s === 'color' || s === 'of' ? r && hex(v) : s === 'kind' || s === 'on' ? r?.includes(v) : r && typeof v === 'number' && v >= r[0] && v <= r[1]; if (!ok) e.push(`${w}: "${s}" of the ${k} is not valid`); } }
   }); return e;
 }
 
